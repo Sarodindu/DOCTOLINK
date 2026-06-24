@@ -1,0 +1,3302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>HealthSync · Complete Healthcare Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-dark: #0b0d10;
+      --bg-panel: #121418;
+      --gold: #fbbf24;
+      --gold-glow: rgba(251,191,36,0.3);
+      --silver: #9ca3af;
+      --silver-light: #d1d5db;
+      --green-match: #10b981;
+      --gradient-bg: radial-gradient(circle at 30% 40%, #1e293b, #0f1117 80%);
+      --select-bg: linear-gradient(145deg, #1f2a3a, #0f172a);
+      --select-border: linear-gradient(90deg, #fbbf24, #a78bfa, #6ee7b7);
+      --chat-bg: #0f1117;
+    }
+
+    /* Splash Screen - 7 seconds */
+    .splash-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0b0d10, #0f1117, #121418);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+      animation: fadeOut 2s ease-out 5s forwards;
+    }
+    @keyframes fadeOut {
+      0% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+    .splash-content { text-align: center; animation: splashScale 1.2s cubic-bezier(0.34, 1.2, 0.64, 1) forwards; }
+    @keyframes splashScale {
+      0% { transform: scale(0.3); opacity: 0; filter: blur(10px); }
+      60% { transform: scale(1.08); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 1; filter: blur(0); }
+    }
+    .splash-logo {
+      font-size: clamp(3rem, 12vw, 5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fcd34d, #fbbf24, #a78bfa, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 300% 300%;
+      animation: gradientShift 2.5s ease infinite, textGlow 1.2s ease-out;
+      letter-spacing: -0.02em;
+    }
+    @keyframes gradientShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes textGlow { 0% { text-shadow: 0 0 0 rgba(251,191,36,0); } 100% { text-shadow: 0 0 40px rgba(251,191,36,0.7); } }
+    .splash-tagline { margin-top: 1rem; font-size: 1rem; color: var(--silver); letter-spacing: 2px; opacity: 0; animation: fadeInUp 0.8s ease-out 0.6s forwards; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .splash-pulse { margin-top: 2rem; width: 60px; height: 60px; margin-left: auto; margin-right: auto; border: 2px solid rgba(251,191,36,0.3); border-radius: 50%; animation: pulseRing 1.5s ease-out infinite; }
+    @keyframes pulseRing { 0% { transform: scale(0.5); opacity: 0.8; } 100% { transform: scale(1.5); opacity: 0; } }
+
+    body {
+      background: var(--bg-dark);
+      background-image: var(--gradient-bg);
+      color: #edf2f7;
+      min-height: 100vh;
+      padding: 0.75rem;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 1.5rem; opacity: 0; animation: fadeInPage 0.5s ease-out 6.5s forwards; }
+    @keyframes fadeInPage { to { opacity: 1; } }
+    .header h1 { font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 700; background: linear-gradient(140deg, #fcd34d, #a78bfa, #6ee7b7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { font-size: 0.9rem; color: var(--silver); display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    .badge { background: rgba(251,191,36,0.12); padding: 0.2rem 0.9rem; border-radius: 40px; border: 1px solid rgba(251,191,36,0.2); font-size: 0.75rem; color: #fcd34d; }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.8rem;
+      padding: 0.5rem;
+      background: rgba(10,12,17,0.5);
+      backdrop-filter: blur(16px);
+      border-radius: 3rem;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeInPage 0.4s ease-out 6.6s forwards;
+    }
+    .tab-btn {
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 3rem;
+      background: transparent;
+      color: var(--silver);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.02); color: white; }
+    .tab-btn.active { background: linear-gradient(145deg, #262c36, #1a1e26); color: white; border: 1px solid rgba(251,191,36,0.3); }
+
+    .tab-panel {
+      display: none;
+      background: var(--bg-panel);
+      border-radius: 2rem;
+      padding: 1.5rem 1.2rem;
+      border: 1px solid rgba(251,191,36,0.08);
+      box-shadow: 0 25px 45px -20px black;
+    }
+    @media (min-width: 640px) { .tab-panel { padding: 2.2rem 2rem; } }
+    .tab-panel.active { display: block; }
+
+    /* Profile & Prescription Cards */
+    .profile-card, .prescription-card, .bed-card, .doctor-card {
+      background: linear-gradient(145deg, #1c212b, #151a24);
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(251,191,36,0.2);
+      transition: all 0.3s;
+    }
+    .profile-card:hover, .prescription-card:hover, .bed-card:hover, .doctor-card:hover {
+      transform: translateY(-4px);
+      border-color: #fbbf24;
+    }
+    .section-title { font-size: 1.3rem; font-weight: 600; color: #fbbf24; margin-bottom: 1rem; border-left: 3px solid #fbbf24; padding-left: 0.8rem; }
+    .info-row { display: flex; margin: 0.5rem 0; }
+    .info-label { width: 120px; font-weight: 500; color: #9ca3af; }
+    .info-value { color: #e2e8f0; }
+    .edit-btn, .book-btn, .cancel-btn { background: linear-gradient(115deg, #fbbf24, #d97706); border: none; border-radius: 2rem; padding: 0.4rem 1.2rem; font-weight: 600; color: #0b0d10; cursor: pointer; margin-top: 0.5rem; }
+    .prescription-list { max-height: 300px; overflow-y: auto; }
+    .bed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .bed-available { color: #10b981; }
+    .bed-booked { color: #ef4444; }
+
+    /* Symptom Checker UI (same as before) */
+    .ai-chat-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: 550px;
+      background: var(--chat-bg);
+      border-radius: 2rem;
+      overflow: hidden;
+      border: 1px solid rgba(251,191,36,0.25);
+    }
+    .ai-chat-header {
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, rgba(15,17,23,0.98), rgba(20,22,28,0.98));
+      border-bottom: 1px solid rgba(251,191,36,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .lang-selector { display: flex; gap: 0.5rem; }
+    .lang-btn { background: transparent; border: none; color: #9ca3af; font-weight: 600; font-size: 0.8rem; cursor: pointer; padding: 0.2rem 0.6rem; border-radius: 2rem; }
+    .lang-btn.active { background: #fbbf24; color: #0b0d10; }
+    .ai-messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+    .chat-message { display: flex; width: 100%; }
+    .chat-message.user { justify-content: flex-end; }
+    .chat-message.assistant { justify-content: flex-start; }
+    .message-bubble { max-width: 80%; padding: 0.7rem 1rem; border-radius: 1.2rem; font-size: 0.9rem; }
+    .chat-message.user .message-bubble { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+    .chat-message.assistant .message-bubble { background: rgba(30,34,43,0.95); border: 1px solid rgba(251,191,36,0.25); color: #e2e8f0; }
+    .typing-indicator { display: flex; gap: 4px; padding: 0.5rem; }
+    .typing-dot { width: 6px; height: 6px; background: #fbbf24; border-radius: 50%; animation: typingBounce 1.4s infinite; }
+    .ai-input-area { padding: 1rem; border-top: 1px solid rgba(251,191,36,0.2); }
+    .input-container { display: flex; gap: 0.5rem; background: #1e222b; border-radius: 2rem; padding: 0.3rem 0.5rem; }
+    .ai-input { flex: 1; background: transparent; border: none; color: white; padding: 0.5rem; outline: none; }
+    .send-btn, .voice-btn { background: #fbbf24; border: none; border-radius: 2rem; padding: 0.4rem 1rem; font-weight: 600; cursor: pointer; }
+    .voice-btn { background: #1f2937; color: #fbbf24; border: 1px solid #fbbf24; }
+    .health-primary-card {
+      background: linear-gradient(145deg, #1e2a3a, #0f172a);
+      border-radius: 1rem;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      border: 1px solid #10b981;
+    }
+    .health-secondary-card {
+      background: rgba(30,34,43,0.8);
+      border-radius: 0.8rem;
+      padding: 0.6rem;
+      margin: 0.5rem 0;
+      border: 1px solid rgba(251,191,36,0.3);
+      cursor: pointer;
+    }
+    .prevention-text { font-size: 0.8rem; color: #cbd5e1; margin-top: 0.3rem; padding-left: 0.5rem; border-left: 2px solid #10b981; }
+    .consult-doctor { margin-top: 0.8rem; padding: 0.4rem; background: rgba(239,68,68,0.2); border-radius: 0.8rem; text-align: center; font-size: 0.7rem; }
+
+    footer { margin-top: 2rem; text-align: center; color: #5f6b7a; font-size: 0.7rem; }
+  </style>
+</head>
+<body>
+<div class="splash-screen" id="splashScreen"><div class="splash-content"><div class="splash-logo">🏥 HealthSync</div><div class="splash-tagline">Complete Healthcare Portal</div><div class="splash-pulse"></div></div></div>
+<div class="container">
+  <div class="header"><h1>🏥 HealthSync</h1><div class="subtitle"><span class="badge">Profile · Prescriptions</span><span class="badge">Bed Booking · Doctor Directory</span><span class="badge">AI Symptom Checker</span></div></div>
+  <div class="tabs">
+    <button class="tab-btn active" data-panel="profile">👤 My Profile</button>
+    <button class="tab-btn" data-panel="prescriptions">📋 Prescriptions</button>
+    <button class="tab-btn" data-panel="beds">🛏️ Bed Booking</button>
+    <button class="tab-btn" data-panel="doctors">👨‍⚕️ Doctors</button>
+    <button class="tab-btn" data-panel="symptom">🤖 Symptom Checker</button>
+  </div>
+
+  <!-- Profile Panel -->
+  <div id="profilePanel" class="tab-panel active">
+    <div class="profile-card">
+      <div class="section-title">Personal Information</div>
+      <div class="info-row"><div class="info-label">Full Name:</div><div class="info-value" id="profileName">Rahul Sharma</div></div>
+      <div class="info-row"><div class="info-label">Age:</div><div class="info-value" id="profileAge">32</div></div>
+      <div class="info-row"><div class="info-label">Blood Group:</div><div class="info-value" id="profileBlood">O+</div></div>
+      <div class="info-row"><div class="info-label">Allergies:</div><div class="info-value" id="profileAllergies">None</div></div>
+      <div class="info-row"><div class="info-label">Phone:</div><div class="info-value" id="profilePhone">+91 98765 43210</div></div>
+      <button class="edit-btn" onclick="editProfile()">✏️ Edit Profile</button>
+    </div>
+  </div>
+
+  <!-- Prescriptions Panel -->
+  <div id="prescriptionsPanel" class="tab-panel">
+    <div class="section-title">Your Prescriptions</div>
+    <div id="prescriptionsList" class="prescription-list">Loading...</div>
+    <button class="edit-btn" onclick="addPrescription()">➕ Add New Prescription</button>
+  </div>
+
+  <!-- Bed Booking Panel -->
+  <div id="bedsPanel" class="tab-panel">
+    <div class="section-title">Available Hospital Beds</div>
+    <div id="bedGrid" class="bed-grid">Loading beds...</div>
+  </div>
+
+  <!-- Doctor Directory Panel -->
+  <div id="doctorsPanel" class="tab-panel">
+    <div class="section-title">Our Medical Specialists</div>
+    <div id="doctorGrid" class="bed-grid">Loading doctors...</div>
+  </div>
+
+  <!-- Symptom Checker Panel -->
+  <div id="symptomPanel" class="tab-panel">
+    <div class="ai-chat-wrapper">
+      <div class="ai-chat-header">
+        <div><span class="badge">AI Symptom Checker</span></div>
+        <div class="lang-selector"><button class="lang-btn active" data-lang="en">EN</button><button class="lang-btn" data-lang="hi">हिंदी</button><button class="lang-btn" data-lang="bn">বাংলা</button></div>
+      </div>
+      <div class="ai-messages" id="aiMessages">
+        <div class="chat-message assistant"><div class="message-bubble"><strong>🤖 HealthSync AI</strong><br>Describe your symptoms (e.g., "abdominal pain, diarrhea, fatigue"). I'll show top 5 matching illnesses with prevention.<br>Click on any illness to see prevention tips.</div></div>
+      </div>
+      <div class="ai-input-area">
+        <div class="input-container"><input type="text" class="ai-input" id="aiChatInput" placeholder="Describe symptoms..."><button class="voice-btn" id="voiceBtn">🎤</button><button class="send-btn" id="aiSendBtn">Send</button></div>
+      </div>
+    </div>
+  </div>
+  <footer>⚠️ AI suggestions are informational. Consult a doctor for medical advice.</footer>
+</div>
+
+<script>
+  // ---------- DISEASE DATABASE (with requested 4 diseases) ----------
+  const diseaseDB = [
+    { name: "Celiac Disease", symptoms: ["abdominal pain", "diarrhea", "bloating", "fatigue", "weight loss"], prevention: ["Follow strict gluten-free diet", "Read food labels carefully", "Consult dietitian", "Avoid cross-contamination"] },
+    { name: "Lyme Disease", symptoms: ["fever", "fatigue", "bullseye rash", "joint pain", "headache"], prevention: ["Use insect repellent", "Wear protective clothing", "Check for ticks", "Remove ticks promptly"] },
+    { name: "Multiple Sclerosis", symptoms: ["numbness", "fatigue", "vision problems", "muscle weakness", "balance issues"], prevention: ["Healthy lifestyle", "Avoid smoking", "Adequate vitamin D", "Manage stress"] },
+    { name: "Pneumonia", symptoms: ["cough", "fever", "chest pain", "shortness of breath", "fatigue"], prevention: ["Get vaccinated", "Wash hands frequently", "Avoid smoking", "Strong immune system"] },
+    { name: "Common Cold / Flu", symptoms: ["fever", "body ache", "chills", "cough", "sore throat"], prevention: ["Rest, hydration", "Paracetamol", "Steam inhalation"] },
+    
+  { name: "Otitis Media",
+    symptoms: ["ear pain", "fever", "hearing loss", "irritability"],
+    prevention: ["Avoid smoke", "Vaccinations", "Breastfeeding", "Good hygiene"]
+  },
+  { name: "Otitis Externa",
+    symptoms: ["ear pain", "itching", "redness", "discharge"],
+    prevention: ["Keep ears dry", "Avoid objects in ear", "Ear protection", "Dry after swimming"]
+  },
+  { name: "Tinnitus",
+    symptoms: ["ringing", "buzzing", "hissing", "clicking"],
+    prevention: ["Hearing protection", "Manage stress", "Limit ototoxic drugs", "Healthy lifestyle"]
+  },
+  { name: "Meniere's Disease",
+    symptoms: ["vertigo", "hearing loss", "tinnitus", "ear fullness"],
+    prevention: ["Low-salt diet", "Stress management", "Avoid caffeine", "Regular sleep"]
+  },
+  { name: "Hearing Loss",
+    symptoms: ["muffled hearing", "difficulty understanding", "need for volume increase"],
+    prevention: ["Hearing protection", "Avoid loud noise", "Healthy lifestyle", "Regular checkups"]
+  },
+  { name: "Common Cold",
+    symptoms: ["runny nose", "sneezing", "cough", "sore throat", "mild fever", "headache"],
+    prevention: ["Wash hands frequently", "Avoid touching face", "Stay away from sick people", "Maintain good hygiene"],
+  },
+  { name: "Flu",
+    symptoms: ["high fever", "body aches", "fatigue", "cough", "sore throat", "headache"],
+    prevention: ["Get flu vaccine annually", "Practice good hygiene", "Avoid contact with sick individuals", "Stay hydrated"],
+  },
+  { name: "Allergic Rhinitis",
+    symptoms: ["itchy nose", "sneezing", "runny nose", "itchy eyes", "nasal congestion"],
+    prevention: ["Avoid allergens", "Use air purifiers", "Take antihistamines as prescribed", "Keep windows closed during pollen season"],
+  },
+  { name: "Gastroenteritis",
+    symptoms: ["diarrhea", "vomiting", "abdominal pain", "nausea", "fever"],
+    prevention: ["Wash hands thoroughly", "Cook food properly", "Avoid contaminated water", "Maintain hygiene"],
+  },
+  { name: "Migraine",
+    symptoms: ["severe headache", "nausea", "light sensitivity", "sound sensitivity", "visual disturbances"],
+    prevention: ["Manage stress", "Maintain sleep schedule", "Avoid trigger foods", "Stay hydrated"],
+  },
+  { name: "Influenza",
+    symptoms: ["fever", "cough", "sore throat", "muscle aches", "fatigue", "headache"],
+    prevention: ["Get annual flu vaccine", "Wash hands frequently", "Avoid contact with sick people", "Cover mouth when coughing"]
+  },
+  { name: "Diabetes Type 2",
+    symptoms: ["increased thirst", "frequent urination", "fatigue", "blurred vision", "slow-healing sores"],
+    prevention: ["Maintain healthy weight", "Exercise regularly", "Eat balanced diet", "Monitor blood sugar"]
+  },
+  { name: "Hypertension",
+    symptoms: ["headache", "dizziness", "nosebleeds", "chest pain", "shortness of breath"],
+    prevention: ["Reduce salt intake", "Exercise regularly", "Manage stress", "Limit alcohol"]
+  },
+  { name: "Tuberculosis",
+    symptoms: ["persistent cough", "weight loss", "night sweats", "fever", "chest pain"],
+    prevention: ["Get BCG vaccine", "Avoid close contact with infected individuals", "Ensure good ventilation", "Regular screening"]
+  },
+  { name: "Rheumatoid Arthritis",
+    symptoms: ["joint pain", "joint stiffness", "swelling", "fatigue", "fever"],
+    prevention: ["Exercise regularly", "Avoid smoking", "Maintain healthy diet", "Manage stress"]
+  },
+  { name: "Asthma",
+    symptoms: ["wheezing", "shortness of breath", "chest tightness", "coughing"],
+    prevention: ["Avoid triggers like smoke", "Use inhalers as prescribed", "Maintain clean environment", "Monitor symptoms"]
+  },
+  { name: "Strabismus",
+    symptoms: ["misaligned eyes", "double vision", "squinting", "head tilting"],
+    prevention: ["Early detection", "Vision therapy", "Eye exercises", "Regular exams"]
+  },
+  { name: "Amblyopia",
+    symptoms: ["poor vision", "squinting", "head tilting", "poor depth perception"],
+    prevention: ["Early detection", "Vision screening", "Prompt treatment", "Patching therapy"]
+  },
+  { name: "Otitis Media",
+    symptoms: ["ear pain", "fever", "hearing loss", "irritability"],
+    prevention: ["Avoid smoke", "Vaccinations", "Breastfeeding", "Good hygiene"]
+  },
+  { name: "Otitis Externa",
+    symptoms: ["ear pain", "itching", "redness", "discharge"],
+    prevention: ["Keep ears dry", "Avoid objects in ear", "Ear protection", "Dry after swimming"]
+  },
+  { name: "Tinnitus",
+    symptoms: ["ringing", "buzzing", "hissing", "clicking"],
+    prevention: ["Hearing protection", "Manage stress", "Limit ototoxic drugs", "Healthy lifestyle"]
+  },
+  { name: "Meniere's Disease",
+    symptoms: ["vertigo", "hearing loss", "tinnitus", "ear fullness"],
+    prevention: ["Low-salt diet", "Stress management", "Avoid caffeine", "Regular sleep"]
+  },
+  { name: "Hearing Loss",
+    symptoms: ["muffled hearing", "difficulty understanding", "need for volume increase"],
+    prevention: ["Hearing protection", "Avoid loud noise", "Healthy lifestyle", "Regular checkups"]
+  },
+  { name: "Sinusitis",
+    symptoms: ["facial pain", "nasal congestion", "thick discharge", "reduced smell"],
+    prevention: ["Avoid allergens", "Good hygiene", "Humidify", "Treat allergies"]
+  },
+  { name: "Rhinitis",
+    symptoms: ["sneezing", "runny nose", "congestion", "itching"],
+    prevention: ["Allergen avoidance", "Air filtration", "Nasal irrigation", "Medication adherence"]
+  },
+  { name: "Tonsillitis",
+    symptoms: ["sore throat", "red tonsils", "difficulty swallowing", "fever"],
+    prevention: ["Good hygiene", "Avoid sick contacts", "Don't share utensils", "Strengthen immunity"]
+  },
+  { name: "Laryngitis",
+    symptoms: ["hoarseness", "weak voice", "throat pain", "dry cough"],
+    prevention: ["Avoid strain", "Stay hydrated", "Avoid smoke", "Rest voice"]
+  },
+  { name: "Acanthosis Nigricans",
+    symptoms: ["darkened skin patches", "thickened skin", "velvety texture", "skin tags"],
+    prevention: ["Maintain healthy weight", "Control insulin levels", "Treat underlying conditions", "Good skincare"]
+  },
+  { name: "Achalasia",
+    symptoms: ["difficulty swallowing", "regurgitation", "chest pain", "weight loss"],
+    prevention: ["No known prevention", "Early treatment", "Diet modification", "Stress management"]
+  },
+  { name: "Acoustic Neuroma",
+    symptoms: ["hearing loss", "tinnitus", "balance problems", "facial numbness"],
+    prevention: ["No known prevention", "Regular checkups", "Genetic counseling if family history", "Early detection"]
+  },
+  { name: "Osteogenesis Imperfecta",
+    symptoms: ["frequent fractures", "bone deformities", "hearing loss", "short stature"],
+    prevention: ["Avoid high-impact activities", "Maintain calcium intake", "Regular medical care", "Genetic counseling"]
+  },
+  { name: "Malaria",
+    symptoms: ["high fever", "chills", "sweating", "headache", "nausea"],
+    prevention: ["Use mosquito nets", "Apply insect repellent", "Take antimalarial drugs in endemic areas", "Eliminate standing water"]
+  },
+  { name: "Dengue Fever",
+    symptoms: ["high fever", "severe headache", "pain behind eyes", "joint pain", "rash"],
+    prevention: ["Prevent mosquito bites", "Eliminate breeding sites", "Use window screens", "Wear protective clothing"]
+  },
+  { name: "Chikungunya",
+    symptoms: ["fever", "severe joint pain", "muscle pain", "headache", "rash"],
+    prevention: ["Mosquito control", "Use repellents", "Wear long sleeves", "Remove stagnant water"]
+  },
+  { name: "Typhoid",
+    symptoms: ["sustained fever", "weakness", "stomach pain", "headache", "loss of appetite"],
+    prevention: ["Get vaccinated", "Drink safe water", "Practice good hygiene", "Avoid raw fruits/vegetables"]
+  },
+  { name: "Cholera",
+    symptoms: ["watery diarrhea", "vomiting", "leg cramps", "dehydration"],
+    prevention: ["Drink safe water", "Wash hands regularly", "Proper sanitation", "Cook food thoroughly"]
+  },
+  { name: "Hepatitis A",
+    symptoms: ["fatigue", "nausea", "abdominal pain", "loss of appetite", "jaundice"],
+    prevention: ["Get vaccinated", "Practice good hygiene", "Avoid contaminated food/water", "Wash hands frequently"]
+  },
+  { name: "Hepatitis B",
+    symptoms: ["abdominal pain", "dark urine", "fever", "joint pain", "jaundice"],
+    prevention: ["Get vaccinated", "Practice safe sex", "Avoid sharing needles", "Handle blood products safely"]
+  },
+  { name: "Pneumonia",
+    symptoms: ["cough with phlegm", "fever", "chills", "difficulty breathing", "chest pain"],
+    prevention: ["Get vaccinated", "Wash hands", "Don't smoke", "Manage chronic conditions"]
+  },
+  { name: "Bronchitis",
+    symptoms: ["cough", "production of mucus", "fatigue", "shortness of breath", "chest discomfort"],
+    prevention: ["Avoid smoking", "Wash hands frequently", "Wear mask around irritants", "Get flu vaccine"]
+  },
+  { name: "COVID-19",
+    symptoms: ["fever", "dry cough", "tiredness", "loss of taste/smell", "difficulty breathing"],
+    prevention: ["Get vaccinated", "Wear masks in crowded places", "Maintain physical distance", "Wash hands frequently"]
+  },
+  { name: "Common Cold",
+    symptoms: ["runny nose", "sore throat", "cough", "congestion", "slight body aches"],
+    prevention: ["Wash hands frequently", "Avoid close contact with sick people", "Don't touch face with unwashed hands", "Disinfect surfaces"]
+  },
+  { name: "Gastroenteritis",
+    symptoms: ["watery diarrhea", "cramping", "nausea", "vomiting", "fever"],
+    prevention: ["Wash hands frequently", "Avoid contaminated food/water", "Disinfect surfaces", "Practice food safety"]
+  },
+  { name: "Urinary Tract Infection",
+    symptoms: ["strong urge to urinate", "burning sensation", "passing frequent small amounts", "cloudy urine", "pelvic pain"],
+    prevention: ["Drink plenty of water", "Wipe front to back", "Empty bladder after intercourse", "Avoid irritating feminine products"]
+  },
+  { name: "Conjunctivitis",
+    symptoms: ["redness", "itching", "gritty feeling", "discharge", "tearing"],
+    prevention: ["Don't touch eyes with unwashed hands", "Don't share towels/cosmetics", "Replace eye makeup regularly", "Practice good hygiene"]
+  },
+  { name: "Scabies",
+    symptoms: ["intense itching", "rash", "small blisters", "sores from scratching"],
+    prevention: ["Avoid direct skin contact with infected person", "Wash clothing/bedding in hot water", "Treat all household members", "Avoid sharing personal items"]
+  },
+  { name: "Ringworm",
+    symptoms: ["circular rash", "itchy skin", "red/scaly patches", "hair loss in affected area"],
+    prevention: ["Keep skin clean/dry", "Don't share personal items", "Wear shoes in locker rooms", "Avoid infected animals"]
+  },
+  { name: "Eczema",
+    symptoms: ["dry skin", "itching", "red patches", "cracks behind ears", "rash on cheeks/arms/legs"],
+    prevention: ["Moisturize regularly", "Identify and avoid triggers", "Use gentle soaps", "Avoid sudden temperature changes"]
+  },
+  { name: "Psoriasis",
+    symptoms: ["red patches with silvery scales", "dry/cracked skin", "itching", "thickened/pitted nails"],
+    prevention: ["Moisturize regularly", "Avoid triggers", "Manage stress", "Avoid smoking/alcohol"]
+  },
+  { name: "Gout",
+    symptoms: ["intense joint pain", "lingering discomfort", "inflammation", "redness", "limited range of motion"],
+    prevention: ["Stay hydrated", "Limit alcohol", "Eat low-purine diet", "Maintain healthy weight"]
+  },
+  { name: "Osteoarthritis",
+    symptoms: ["pain", "stiffness", "tenderness", "loss of flexibility", "bone spurs"],
+    prevention: ["Maintain healthy weight", "Exercise regularly", "Protect joints", "Avoid repetitive stress"]
+  },
+  { name: "Osteoporosis",
+    symptoms: ["back pain", "loss of height", "stooped posture", "bone fracture"],
+    prevention: ["Adequate calcium/vitamin D", "Exercise regularly", "Avoid smoking/excessive alcohol", "Bone density testing"]
+  },
+  { name: "Migraine",
+    symptoms: ["throbbing headache", "sensitivity to light/sound", "nausea", "aura", "vomiting"],
+    prevention: ["Identify and avoid triggers", "Regular sleep schedule", "Stay hydrated", "Manage stress"]
+  },
+  { name: "Epilepsy",
+    symptoms: ["temporary confusion", "staring spell", "uncont jerking movements", "loss of consciousness", "psychic symptoms"],
+    prevention: ["Get enough sleep", "Manage stress", "Avoid alcohol/drugs", "Take medication as prescribed"]
+  },
+  { name: "Parkinson's Disease",
+    symptoms: ["tremor", "slowed movement", "rigid muscles", "impaired posture", "speech changes"],
+    prevention: ["No known prevention", "Regular exercise", "Caffeine consumption may help", "Avoid environmental toxins"]
+  },
+  { name: "Alzheimer's Disease",
+    symptoms: ["memory loss", "difficulty planning/solving problems", "confusion", "personality changes", "poor judgment"],
+    prevention: ["Regular exercise", "Healthy diet", "Mental stimulation", "Quality sleep", "Social engagement"]
+  },
+  { name: "Multiple Sclerosis",
+    symptoms: ["numbness/weakness", "electric-shock sensations", "tremor", "unsteady gait", "vision problems"],
+    prevention: ["Adequate vitamin D", "Don't smoke", "Manage stress", "Regular exercise"]
+  },
+  { name: "Cataracts",
+    symptoms: ["clouded vision", "difficulty at night", "sensitivity to light", "seeing halos", "frequent prescription changes"],
+    prevention: ["Regular eye exams", "Quit smoking", "Manage health problems", "Wear sunglasses", "Healthy diet"]
+  },
+  { name: "Glaucoma",
+    symptoms: ["patchy blind spots", "tunnel vision", "severe eye pain", "headache", "blurred vision"],
+    prevention: ["Regular eye exams", "Exercise safely", "Take prescribed eye drops", "Wear eye protection"]
+  },
+  { name: "Macular Degeneration",
+    symptoms: ["distorted vision", "reduced central vision", "need for brighter light", "difficulty recognizing faces"],
+    prevention: ["Don't smoke", "Regular exercise", "Maintain healthy weight", "Eat fruits/leafy greens"]
+  },
+  { name: "Appendicitis",
+    symptoms: ["sudden pain near navel", "loss of appetite", "nausea/vomiting", "abdominal swelling", "fever"],
+    prevention: ["No known prevention", "High-fiber diet may help", "Seek immediate medical attention for symptoms"]
+  },
+  { name: "Gallstones",
+    symptoms: ["sudden pain in upper right abdomen", "back pain", "nausea/vomiting", "bloating", "indigestion"],
+    prevention: ["Don't skip meals", "Maintain healthy weight", "Exercise regularly", "Eat high-fiber diet"]
+  },
+  { name: "Kidney Stones",
+    symptoms: ["severe pain in side/back", "pain radiating to lower abdomen", "painful urination", "pink/red urine", "nausea"],
+    prevention: ["Drink plenty of water", "Limit salt/animal protein", "Eat calcium-rich foods", "Avoid stone-forming foods"]
+  },
+  { name: "Endometriosis",
+    symptoms: ["painful periods", "pain with intercourse", "pain with bowel movements", "excessive bleeding", "infertility"],
+    prevention: ["Regular exercise", "Avoid excessive alcohol", "Limit caffeine", "Early diagnosis/treatment"]
+  },
+  { name: "Polycystic Ovary Syndrome",
+    symptoms: ["irregular periods", "excess hair growth", "acne", "weight gain", "thinning hair"],
+    prevention: ["Maintain healthy weight", "Exercise regularly", "Balanced diet", "Regular medical checkups"]
+  },
+  { name: "Fibromyalgia",
+    symptoms: ["widespread pain", "fatigue", "cognitive difficulties", "headaches", "sleep problems"],
+    prevention: ["Reduce stress", "Get enough sleep", "Exercise regularly", "Pace yourself"]
+  },
+  { name: "Chronic Fatigue Syndrome",
+    symptoms: ["extreme fatigue", "problems with memory/concentration", "sore throat", "enlarged lymph nodes", "unrefreshing sleep"],
+    prevention: ["Manage stress", "Maintain sleep hygiene", "Pace activities", "Avoid overexertion"]
+  },
+  { name: "Acute Disseminated Encephalomyelitis",
+    symptoms: ["headache", "confusion", "vision loss", "weakness"],
+    prevention: ["Vaccinate against infections", "Prompt treatment of infections", "Healthy immune system", "Avoid toxins"]
+  },
+  { name: "Addison's Disease",
+    symptoms: ["fatigue", "weight loss", "skin darkening", "low blood pressure"],
+    prevention: ["Medication adherence", "Regular checkups", "Stress management", "Emergency preparedness"]
+  },
+  { name: "Adenomyosis",
+    symptoms: ["heavy periods", "pelvic pain", "menstrual cramps", "bloating"],
+    prevention: ["Hormonal birth control", "Manage estrogen levels", "Regular checkups", "Healthy lifestyle"]
+  },
+  { name: "Adrenal Fatigue",
+    symptoms: ["tiredness", "body aches", "nervousness", "sleep disturbances"],
+    prevention: ["Stress management", "Adequate sleep", "Balanced diet", "Regular exercise"]
+  },
+  { name: "Agammaglobulinemia",
+    symptoms: ["frequent infections", "diarrhea", "sinusitis", "pneumonia"],
+    prevention: ["IVIG therapy", "Infection avoidance", "Prompt treatment", "Genetic counseling"]
+  },
+  { name: "Agoraphobia",
+    symptoms: ["fear of places", "avoidance behavior", "panic attacks", "dependence on others"],
+    prevention: ["Early treatment of anxiety", "Cognitive behavioral therapy", "Gradual exposure", "Stress management"]
+  },
+  { name: "Albinism",
+    symptoms: ["light skin", "white hair", "vision problems", "light sensitivity"],
+    prevention: ["Genetic counseling", "Sun protection", "Vision care", "Regular skin checks"]
+  },
+  { name: "Alcohol-Related Liver Disease",
+    symptoms: ["abdominal pain", "nausea", "fatigue", "jaundice"],
+    prevention: ["Limit alcohol", "Healthy diet", "Regular exercise", "Avoid hepatotoxins"]
+  },
+  { name: "Alkaptonuria",
+    symptoms: ["dark urine", "arthritis", "dark ear wax", "heart problems"],
+    prevention: ["Genetic counseling", "Low-protein diet", "Symptomatic treatment", "Joint protection"]
+  },
+  { name: "Allergic Rhinitis",
+    symptoms: ["sneezing", "runny nose", "itchy eyes", "congestion"],
+    prevention: ["Allergen avoidance", "Air filtration", "Nasal irrigation", "Medication adherence"]
+  },
+  { name: "Alopecia Areata",
+    symptoms: ["patchy hair loss", "round bald spots", "nail pitting"],
+    prevention: ["Stress management", "Healthy lifestyle", "Avoid hair trauma", "Early treatment"]
+  },
+  { name: "Alpha-1 Antitrypsin Deficiency",
+    symptoms: ["shortness of breath", "wheezing", "reduced exercise ability", "frequent infections"],
+    prevention: ["No smoking", "Avoid pollutants", "Genetic counseling", "Augmentation therapy"]
+  },
+  { name: "Amyloidosis",
+    symptoms: ["fatigue", "weight loss", "swelling", "numbness"],
+    prevention: ["Treat underlying conditions", "Regular monitoring", "Healthy lifestyle", "Early detection"]
+  },
+  { name: "Amyotrophic Lateral Sclerosis",
+    symptoms: ["muscle weakness", "twitching", "stiffness", "slurred speech"],
+    prevention: ["Avoid toxins", "Maintain healthy lifestyle", "Regular exercise", "Balanced diet"]
+  },
+  { name: "Anaphylaxis",
+    symptoms: ["difficulty breathing", "swelling", "hives", "rapid pulse"],
+    prevention: ["Avoid allergens", "Carry epinephrine", "Wear medical alert", "Educate others"]
+  },
+  { name: "Anemia of Chronic Disease",
+    symptoms: ["fatigue", "pale skin", "shortness of breath", "dizziness"],
+    prevention: ["Treat underlying conditions", "Healthy diet", "Iron supplements if needed", "Regular monitoring"]
+  },
+  { name: "Angioedema",
+    symptoms: ["swelling beneath skin", "hives", "abdominal pain", "difficulty breathing"],
+    prevention: ["Avoid triggers", "Medication adherence", "Carry epinephrine if severe", "Identify causes"]
+  },
+  { name: "Ankylosing Spondylitis",
+    symptoms: ["back pain", "stiffness", "fatigue", "loss of mobility"],
+    prevention: ["Regular exercise", "Good posture", "Smoking cessation", "Physical therapy"]
+  },
+  { name: "Anorexia Nervosa",
+    symptoms: ["extreme weight loss", "fear of gaining weight", "distorted body image", "food restriction"],
+    prevention: ["Healthy body image", "Balanced approach to nutrition", "Early intervention", "Therapy"]
+  },
+  { name: "Anthrax",
+    symptoms: ["skin sores", "fever", "headache", "nausea"],
+    prevention: ["Vaccination for high-risk", "Avoid contaminated animals", "Protective equipment", "Food safety"]
+  },
+  { name: "Antiphospholipid Syndrome",
+    symptoms: ["blood clots", "recurrent miscarriages", "rash", "neurological symptoms"],
+    prevention: ["Anticoagulant therapy", "Regular monitoring", "Healthy lifestyle", "Pregnancy care"]
+  },
+  { name: "Aortic Dissection",
+    symptoms: ["severe chest pain", "shortness of breath", "sweating", "fainting"],
+    prevention: ["Control blood pressure", "Manage connective tissue disorders", "Avoid strenuous activity", "Regular checkups"]
+  },
+  { name: "Aphasia",
+    symptoms: ["difficulty speaking", "trouble understanding", "reading problems", "writing problems"],
+    prevention: ["Prevent strokes", "Head injury prevention", "Healthy lifestyle", "Cognitive exercises"]
+  },
+  { name: "Apraxia",
+    symptoms: ["difficulty with movements", "speech problems", "inability to perform tasks", "coordination issues"],
+    prevention: ["Stroke prevention", "Head injury prevention", "Early intervention", "Speech therapy"]
+  },
+  { name: "Arteriovenous Malformation",
+    symptoms: ["headaches", "seizures", "weakness", "vision problems"],
+    prevention: ["No known prevention", "Genetic counseling if family history", "Regular monitoring", "Avoid blood thinners"]
+  },
+  { name: "Asbestosis",
+    symptoms: ["shortness of breath", "persistent cough", "chest tightness", "loss of appetite"],
+    prevention: ["Use protective equipment", "Follow safety protocols", "Avoid asbestos exposure", "Don't smoke"]
+  },
+  { name: "Asperger Syndrome",
+    symptoms: ["social difficulties", "repetitive behaviors", "narrow interests", "communication challenges"],
+    prevention: ["Early intervention", "Social skills training", "Therapy", "Educational support"]
+  },
+  { name: "Ataxia",
+    symptoms: ["poor coordination", "unsteady walk", "difficulty with fine motor skills", "speech changes"],
+    prevention: ["Genetic counseling", "Avoid alcohol", "Treat underlying causes", "Physical therapy"]
+  },
+  { name: "Atherosclerosis",
+    symptoms: ["chest pain", "leg pain", "shortness of breath", "fatigue"],
+    prevention: ["Healthy diet", "Regular exercise", "Don't smoke", "Control blood pressure"]
+  },
+  { name: "Atrial Fibrillation",
+    symptoms: ["palpitations", "shortness of breath", "weakness", "chest pain"],
+    prevention: ["Healthy lifestyle", "Limit alcohol", "Manage stress", "Treat sleep apnea"]
+  },
+  { name: "Atrial Flutter",
+    symptoms: ["palpitations", "shortness of breath", "fatigue", "chest pain"],
+    prevention: ["Treat heart conditions", "Limit stimulants", "Manage stress", "Healthy lifestyle"]
+  },
+  { name: "Attention-Deficit/Hyperactivity Disorder",
+    symptoms: ["inattention", "hyperactivity", "impulsivity", "disorganization"],
+    prevention: ["Healthy pregnancy", "Avoid toxins", "Limit screen time", "Structured environment"]
+  },
+  { name: "Atypical Depression",
+    symptoms: ["mood reactivity", "increased appetite", "heavy feelings", "sensitivity to rejection"],
+    prevention: ["Stress management", "Regular exercise", "Social connection", "Therapy"]
+  },
+  { name: "Autoimmune Hepatitis",
+    symptoms: ["fatigue", "jaundice", "abdominal pain", "joint pain"],
+    prevention: ["No known prevention", "Early detection", "Medication adherence", "Regular monitoring"]
+  },
+  { name: "Autism Spectrum Disorder",
+    symptoms: ["social challenges", "communication difficulties", "repetitive behaviors", "sensory sensitivities"],
+    prevention: ["Early intervention", "Healthy pregnancy", "Avoid toxins", "Genetic counseling"]
+  },
+  { name: "Avian Influenza",
+    symptoms: ["cough", "fever", "sore throat", "muscle aches"],
+    prevention: ["Avoid sick birds", "Practice good hygiene", "Cook poultry thoroughly", "Vaccination if available"]
+  },
+  { name: "Babesiosis",
+    symptoms: ["fever", "chills", "sweats", "fatigue"],
+    prevention: ["Tick prevention", "Protective clothing", "Check for ticks", "Avoid endemic areas"]
+  },
+  { name: "Bacterial Vaginosis",
+    symptoms: ["vaginal discharge", "fishy odor", "itching", "burning"],
+    prevention: ["Limit douching", "Practice safe sex", "Cotton underwear", "Probiotics"]
+  },
+  { name: "Baker's Cyst",
+    symptoms: ["knee pain", "swelling behind knee", "stiffness", "limited movement"],
+    prevention: ["Treat arthritis", "Avoid knee strain", "Maintain healthy weight", "Proper exercise"]
+  },
+  { name: "Balanitis",
+    symptoms: ["penile inflammation", "redness", "itching", "discharge"],
+    prevention: ["Good hygiene", "Treat infections", "Avoid irritants", "Manage diabetes"]
+  },
+  { name: "Barrett's Esophagus",
+    symptoms: ["heartburn", "difficulty swallowing", "chest pain", "regurgitation"],
+    prevention: ["Manage GERD", "Healthy weight", "Avoid triggers", "Regular monitoring"]
+  },
+  { name: "Bartonellosis",
+    symptoms: ["fever", "headache", "swollen lymph nodes", "fatigue"],
+    prevention: ["Flea control", "Avoid cat scratches", "Insect repellent", "Good hygiene"]
+  },
+  { name: "Bedbugs",
+    symptoms: ["itchy bites", "red welts", "anxiety", "sleep disturbances"],
+    prevention: ["Inspect hotel rooms", "Protective mattress covers", "Regular cleaning", "Professional extermination"]
+  },
+  { name: "Behcet's Disease",
+    symptoms: ["mouth sores", "genital sores", "eye inflammation", "skin lesions"],
+    prevention: ["No known prevention", "Medication adherence", "Stress management", "Regular eye exams"]
+  },
+  { name: "Bell's Palsy",
+    symptoms: ["sudden facial weakness", "drooping", "difficulty closing eye", "altered taste"],
+    prevention: ["Manage stress", "Good hygiene", "Protect from cold", "Treat infections promptly"]
+  },
+  { name: "Benign Paroxysmal Positional Vertigo",
+    symptoms: ["dizziness", "spinning sensation", "nausea", "balance problems"],
+    prevention: ["Avoid head positions", "Epley maneuver", "Head elevation during sleep", "Calcium supplementation"]
+  },
+  { name: "Berylliosis",
+    symptoms: ["cough", "shortness of breath", "fatigue", "weight loss"],
+    prevention: ["Workplace safety", "Protective equipment", "Regular screening", "Avoid exposure"]
+  },
+  { name: "Bicuspid Aortic Valve",
+    symptoms: ["chest pain", "shortness of breath", "fatigue", "fainting"],
+    prevention: ["No known prevention", "Regular cardiac monitoring", "Infective endocarditis prophylaxis", "Genetic counseling"]
+  },
+  { name: "Binge Eating Disorder",
+    symptoms: ["eating large amounts", "eating rapidly", "eating when not hungry", "feeling guilty"],
+    prevention: ["Healthy relationship with food", "Stress management", "Regular meals", "Therapy"]
+  },
+  { name: "Bipolar Disorder",
+    symptoms: ["mood swings", "mania", "depression", "irritability"],
+    prevention: ["Stress management", "Regular sleep", "Avoid drugs", "Early treatment"]
+  },
+  { name: "Black Mold Exposure",
+    symptoms: ["coughing", "wheezing", "eye irritation", "skin rash"],
+    prevention: ["Control moisture", "Proper ventilation", "Fix leaks", "Professional remediation"]
+  },
+  { name: "Blastomycosis",
+    symptoms: ["fever", "chills", "cough", "muscle aches"],
+    prevention: ["Avoid disturbed soil", "Protective equipment", "Stay indoors during dust storms", "Early treatment"]
+  },
+  { name: "Body Dysmorphic Disorder",
+    symptoms: ["preoccupation with appearance", "repetitive behaviors", "social avoidance", "depression"],
+    prevention: ["Early intervention", "Cognitive behavioral therapy", "Media literacy", "Self-esteem building"]
+  },
+  { name: "Boils",
+    symptoms: ["painful red bumps", "pus-filled", "fever", "swollen lymph nodes"],
+    prevention: ["Good hygiene", "Avoid sharing personal items", "Treat cuts properly", "Healthy immune system"]
+  },
+  { name: "Borderline Personality Disorder",
+    symptoms: ["emotional instability", "relationship problems", "impulsivity", "self-harm"],
+    prevention: ["Early intervention", "Dialectical behavior therapy", "Stress management", "Support system"]
+  },
+  { name: "Botulism",
+    symptoms: ["double vision", "drooping eyelids", "slurred speech", "difficulty swallowing"],
+    prevention: ["Proper food preservation", "Avoid bulging cans", "Honey safety for infants", "Wound care"]
+  },
+  { name: "Brain Aneurysm",
+    symptoms: ["severe headache", "vision changes", "neck pain", "sensitivity to light"],
+    prevention: ["Control blood pressure", "Don't smoke", "Healthy lifestyle", "Genetic counseling if family history"]
+  },
+  { name: "Breast Abscess",
+    symptoms: ["breast pain", "swelling", "redness", "fever"],
+    prevention: ["Proper breastfeeding technique", "Treat mastitis promptly", "Good hygiene", "Avoid tight bras"]
+  },
+  { name: "Bronchiectasis",
+    symptoms: ["chronic cough", "mucus production", "shortness of breath", "fatigue"],
+    prevention: ["Treat infections", "Vaccinations", "Airway clearance", "Avoid smoke"]
+  },
+  { name: "Brown-Séquard Syndrome",
+    symptoms: ["weakness on one side", "sensory loss on opposite side", "bladder problems", "pain"],
+    prevention: ["Spinal injury prevention", "Safe practices", "Early treatment", "Rehabilitation"]
+  },
+  { name: "Brucellosis",
+    symptoms: ["fever", "sweats", "headache", "joint pain"],
+    prevention: ["Avoid unpasteurized dairy", "Protective equipment with animals", "Vaccinate animals", "Cook meat thoroughly"]
+  },
+  { name: "Brugada Syndrome",
+    symptoms: ["fainting", "irregular heartbeat", "sudden cardiac arrest", "seizures"],
+    prevention: ["Genetic testing", "Avoid certain medications", "Implantable defibrillator", "Regular monitoring"]
+  },
+  { name: "Bubonic Plague",
+    symptoms: ["fever", "headache", "chills", "swollen lymph nodes"],
+    prevention: ["Avoid rodent-infested areas", "Use insect repellent", "Control flea populations", "Seek prompt treatment"]
+  },
+  { name: "Bulimia Nervosa",
+    symptoms: ["binge eating", "purging", "fasting", "excessive exercise"],
+    prevention: ["Healthy body image", "Balanced approach to nutrition", "Early intervention", "Therapy"]
+  },
+  { name: "Bullous Pemphigoid",
+    symptoms: ["large blisters", "itching", "redness", "skin erosions"],
+    prevention: ["No known prevention", "Early treatment", "Skin protection", "Medication adherence"]
+  },
+  { name: "Bunion",
+    symptoms: ["bump on big toe joint", "pain", "swelling", "limited movement"],
+    prevention: ["Proper footwear", "Orthotics", "Foot exercises", "Maintain healthy weight"]
+  },
+  { name: "Burkitt Lymphoma",
+    symptoms: ["abdominal swelling", "swollen lymph nodes", "fever", "weight loss"],
+    prevention: ["Prevent malaria", "Treat EBV infections", "Healthy immune system", "Early detection"]
+  },
+  { name: "Burn Injuries",
+    symptoms: ["blisters", "pain", "redness", "peeling skin"],
+    prevention: ["Fire safety", "Proper handling of chemicals", "Sun protection", "Electrical safety"]
+  },
+  { name: "C. diff Infection",
+    symptoms: ["watery diarrhea", "fever", "loss of appetite", "nausea"],
+    prevention: ["Practice good hand hygiene", "Use antibiotics appropriately", "Disinfect surfaces", "Follow isolation protocols"]
+  },
+  { name: "Caffeine Addiction",
+    symptoms: ["headache", "fatigue", "irritability", "difficulty concentrating"],
+    prevention: ["Limit intake", "Gradual reduction", "Adequate sleep", "Stress management"]
+  },
+  { name: "Calcium Deficiency",
+    symptoms: ["muscle cramps", "brittle nails", "dental problems", "numbness"],
+    prevention: ["Calcium-rich diet", "Vitamin D supplementation", "Weight-bearing exercise", "Limit caffeine"]
+  },
+  { name: "Campylobacter Infection",
+    symptoms: ["diarrhea", "cramping", "fever", "nausea"],
+    prevention: ["Cook poultry thoroughly", "Practice good hygiene", "Avoid unpasteurized milk", "Safe food handling"]
+  },
+  { name: "Candidiasis",
+    symptoms: ["white patches in mouth", "redness", "soreness", "difficulty swallowing"],
+    prevention: ["Practice good oral hygiene", "Maintain blood sugar control", "Avoid unnecessary antibiotics", "Wear breathable clothing"]
+  },
+  { name: "Carbon Monoxide Poisoning",
+    symptoms: ["headache", "dizziness", "nausea", "confusion"],
+    prevention: ["CO detectors", "Proper ventilation", "Appliance maintenance", "Never run engines indoors"]
+  },
+  { name: "Carcinoid Syndrome",
+    symptoms: ["flushing", "diarrhea", "wheezing", "heart palpitations"],
+    prevention: ["No known prevention", "Early detection", "Symptom management", "Avoid triggers"]
+  },
+  { name: "Cardiac Tamponade",
+    symptoms: ["shortness of breath", "fainting", "lightheadedness", "chest pain"],
+    prevention: ["Treat underlying conditions", "Monitor after heart procedures", "Early detection", "Prompt treatment"]
+  },
+  { name: "Carotid Artery Disease",
+    symptoms: ["transient blindness", "weakness", "speech difficulties", "dizziness"],
+    prevention: ["Healthy lifestyle", "Control blood pressure", "Don't smoke", "Manage cholesterol"]
+  },
+  { name: "Carpal Tunnel Syndrome",
+    symptoms: ["hand numbness", "tingling", "weakness", "pain"],
+    prevention: ["Take breaks", "Proper ergonomics", "Hand exercises", "Maintain healthy weight"]
+  },
+  { name: "Cat Scratch Disease",
+    symptoms: ["fever", "headache", "swollen lymph nodes", "fatigue"],
+    prevention: ["Avoid cat scratches", "Flea control", "Wash scratches immediately", "Don't rough play with cats"]
+  },
+  { name: "Cataracts",
+    symptoms: ["cloudy vision", "glare", "fading colors", "double vision"],
+    prevention: ["Sun protection", "Don't smoke", "Healthy diet", "Manage diabetes"]
+  },
+  { name: "Cavernous Sinus Thrombosis",
+    symptoms: ["headache", "fever", "eye swelling", "vision problems"],
+    prevention: ["Treat facial infections", "Good dental hygiene", "Avoid squeezing pimples", "Prompt medical care"]
+  },
+  { name: "Cellulitis",
+    symptoms: ["redness", "swelling", "pain", "warmth"],
+    prevention: ["Skin care", "Treat wounds", "Manage conditions", "Good hygiene"]
+  },
+  { name: "Cerebral Palsy",
+    symptoms: ["movement difficulties", "poor coordination", "stiff muscles", "tremors"],
+    prevention: ["Healthy pregnancy", "Prevent premature birth", "Avoid infections during pregnancy", "Proper prenatal care"]
+  },
+  { name: "Cervical Dysplasia",
+    symptoms: ["usually none", "abnormal Pap smear", "sometimes bleeding"],
+    prevention: ["HPV vaccination", "Safe sex practices", "Regular Pap tests", "Don't smoke"]
+  },
+  { name: "Chagas Disease",
+    symptoms: ["fever", "fatigue", "rash", "body aches"],
+    prevention: ["Insect control", "Bed nets", "House improvements", "Screen blood donations"]
+  },
+  { name: "Chancroid",
+    symptoms: ["genital ulcers", "painful sores", "swollen lymph nodes", "discharge"],
+    prevention: ["Safe sex", "Limit partners", "Early treatment", "Partner notification"]
+  },
+  { name: "Charcot-Marie-Tooth Disease",
+    symptoms: ["foot drop", "muscle weakness", "sensory loss", "high arches"],
+    prevention: ["Genetic counseling", "Physical therapy", "Orthopedic devices", "Regular monitoring"]
+  },
+  { name: "Chemical Burns",
+    symptoms: ["redness", "irritation", "blisters", "pain"],
+    prevention: ["Proper handling", "Protective equipment", "Adequate ventilation", "Follow safety protocols"]
+  },
+  { name: "Chickenpox",
+    symptoms: ["itchy rash", "fever", "headache", "loss of appetite"],
+    prevention: ["Get varicella vaccine", "Avoid contact with infected individuals", "Practice good hygiene", "Isolate if infected"]
+  },
+  { name: "Chikungunya",
+    symptoms: ["fever", "joint pain", "headache", "muscle pain"],
+    prevention: ["Mosquito control", "Protective clothing", "Insect repellent", "Eliminate standing water"]
+  },
+  { name: "Childhood Disintegrative Disorder",
+    symptoms: ["loss of skills", "social withdrawal", "language loss", "behavior changes"],
+    prevention: ["Early intervention", "Therapy", "Educational support", "Family counseling"]
+  },
+  { name: "Chlamydia",
+    symptoms: ["painful urination", "discharge", "pelvic pain", "testicular pain"],
+    prevention: ["Safe sex", "Regular testing", "Limit partners", "Partner notification"]
+  },
+  { name: "Cholangiocarcinoma",
+    symptoms: ["jaundice", "itching", "weight loss", "abdominal pain"],
+    prevention: ["Treat liver diseases", "Avoid toxins", "Healthy lifestyle", "Regular checkups if high risk"]
+  },
+  { name: "Cholecystitis",
+    symptoms: ["abdominal pain", "fever", "nausea", "vomiting"],
+    prevention: ["Maintain healthy weight", "Healthy diet", "Regular meals", "Treat gallstones"]
+  },
+  { name: "Cholera",
+    symptoms: ["severe diarrhea", "vomiting", "dehydration", "muscle cramps"],
+    prevention: ["Drink clean water", "Practice good sanitation", "Get vaccinated", "Wash hands frequently"]
+  },
+  { name: "Cholesterol Embolism",
+    symptoms: ["purple toes", "livedo reticularis", "kidney failure", "gangrene"],
+    prevention: ["Manage cholesterol", "Control blood pressure", "Care with vascular procedures", "Healthy lifestyle"]
+  },
+  { name: "Chondrosarcoma",
+    symptoms: ["bone pain", "swelling", "fractures", "limited movement"],
+    prevention: ["No known prevention", "Early detection", "Genetic counseling if family history", "Regular checkups"]
+  },
+  { name: "Chronic Fatigue Syndrome",
+    symptoms: ["extreme fatigue", "post-exertional malaise", "unrefreshing sleep", "cognitive difficulties"],
+    prevention: ["Pace activities", "Stress management", "Gradual exercise", "Healthy sleep habits"]
+  },
+  { name: "Chronic Inflammatory Demyelinating Polyneuropathy",
+    symptoms: ["weakness", "tingling", "loss of reflexes", "balance problems"],
+    prevention: ["No known prevention", "Early treatment", "Physical therapy", "Medication adherence"]
+  },
+  { name: "Chronic Kidney Disease",
+    symptoms: ["fatigue", "swelling", "shortness of breath", "nausea"],
+    prevention: ["Control blood pressure", "Manage diabetes", "Healthy diet", "Avoid nephrotoxins"]
+  },
+  { name: "Chronic Lymphocytic Leukemia",
+    symptoms: ["swollen lymph nodes", "fatigue", "fever", "night sweats"],
+    prevention: ["No known prevention", "Regular checkups", "Avoid carcinogens", "Healthy lifestyle"]
+  },
+  { name: "Chronic Myeloid Leukemia",
+    symptoms: ["fatigue", "weight loss", "fever", "bone pain"],
+    prevention: ["Avoid radiation", "Limit chemical exposure", "Healthy lifestyle", "Regular monitoring"]
+  },
+  { name: "Chronic Obstructive Pulmonary Disease",
+    symptoms: ["shortness of breath", "wheezing", "chest tightness", "chronic cough"],
+    prevention: ["Don't smoke", "Avoid pollutants", "Use respiratory protection", "Get vaccinated"]
+  },
+  { name: "Chronic Pancreatitis",
+    symptoms: ["abdominal pain", "weight loss", "diarrhea", "nausea"],
+    prevention: ["Limit alcohol", "Don't smoke", "Treat gallstones", "Healthy diet"]
+  },
+  { name: "Chronic Sinusitis",
+    symptoms: ["nasal congestion", "facial pain", "thick discharge", "reduced smell"],
+    prevention: ["Treat allergies", "Avoid irritants", "Humidify air", "Good hygiene"]
+  },
+  { name: "Cirrhosis",
+    symptoms: ["fatigue", "jaundice", "abdominal pain", "swelling in legs"],
+    prevention: ["Limit alcohol", "Get vaccinated for hepatitis", "Maintain healthy diet", "Avoid toxins"]
+  },
+  { name: "Claustrophobia",
+    symptoms: ["fear of enclosed spaces", "panic attacks", "sweating", "rapid heartbeat"],
+    prevention: ["Gradual exposure", "Cognitive behavioral therapy", "Relaxation techniques", "Stress management"]
+  },
+  { name: "Clostridium Perfringens Infection",
+    symptoms: ["diarrhea", "abdominal cramps", "dehydration", "nausea"],
+    prevention: ["Proper food handling", "Cook food thoroughly", "Refrigerate promptly", "Reheat properly"]
+  },
+  { name: "Cluster Headaches",
+    symptoms: ["severe pain around eye", "tearing", "redness", "sweating"],
+    prevention: ["Avoid alcohol", "Avoid high altitudes", "Maintain regular sleep", "Oxygen therapy"]
+  },
+  { name: "Coarctation of the Aorta",
+    symptoms: ["high blood pressure", "headache", "chest pain", "leg cramps"],
+    prevention: ["No known prevention", "Early detection", "Surgical repair", "Regular monitoring"]
+  },
+  { name: "Coccidioidomycosis",
+    symptoms: ["fever", "cough", "chest pain", "fatigue"],
+    prevention: ["Avoid dust storms", "Wear masks in endemic areas", "Stay indoors during winds", "Protective equipment"]
+  },
+  { name: "Cold Agglutinin Disease",  
+    symptoms: ["anemia", "fatigue", "dizziness", "cold hands and feet"],
+    prevention: ["Keep warm", "Avoid cold temperatures", "Treat underlying conditions", "Regular monitoring"]
+  },
+  { name: "Cold Sores",
+    symptoms: ["blisters on lips", "tingling", "pain", "crusting"],
+    prevention: ["Avoid triggers", "Sun protection", "Don't share utensils", "Antiviral medication"]
+  },
+  { name: "Colorectal Cancer",
+    symptoms: ["change in bowel habits", "blood in stool", "abdominal discomfort", "weakness"],
+    prevention: ["Regular screening", "High-fiber diet", "Limit red meat", "Exercise regularly"]
+  },
+  { name: "Common Cold",
+    symptoms: ["runny nose", "sore throat", "coughing", "sneezing"],
+    prevention: ["Hand washing", "Avoid sick people", "Don't touch face", "Boost immunity"]
+  },
+  { name: "Complex Regional Pain Syndrome",
+    symptoms: ["chronic pain", "swelling", "skin changes", "temperature changes"],
+    prevention: ["Early mobilization", "Prompt injury treatment", "Vitamin C after fracture", "Physical therapy"]
+  },
+  { name: "Concussion",
+    symptoms: ["headache", "confusion", "dizziness", "nausea"],
+    prevention: ["Wear protective gear", "Follow safety rules", "Prevent falls", "Safe sports practices"]
+  },
+  { name: "Condyloma Acuminata",
+    symptoms: ["genital warts", "itching", "bleeding", "discomfort"],
+    prevention: ["HPV vaccination", "Safe sex", "Limit partners", "Regular checkups"]
+  },
+  { name: "Congenital Adrenal Hyperplasia",
+    symptoms: ["ambiguous genitalia", "vomiting", "dehydration", "poor growth"],
+    prevention: ["Genetic counseling", "Newborn screening", "Medication adherence", "Regular monitoring"]
+  },
+  { name: "Congenital Heart Disease",
+    symptoms: ["cyanosis", "rapid breathing", "poor feeding", "fatigue"],
+    prevention: ["Healthy pregnancy", "Avoid alcohol/drugs", "Manage diabetes", "Genetic counseling"]
+  },
+  { name: "Conjunctivitis",
+    symptoms: ["redness", "itching", "discharge", "tearing"],
+    prevention: ["Good hygiene", "Avoid rubbing", "Don't share", "Allergen avoidance"]
+  },
+  { name: "Constipation",
+    symptoms: ["infrequent bowel movements", "straining", "hard stools", "bloating"],
+    prevention: ["High-fiber diet", "Adequate fluids", "Regular exercise", "Don't ignore urges"]
+  },
+  { name: "Conversion Disorder",
+    symptoms: ["blindness", "paralysis", "seizures", "numbness"],
+    prevention: ["Stress management", "Mental health treatment", "Early intervention", "Therapy"]
+  },
+  { name: "Cor Pulmonale",
+    symptoms: ["shortness of breath", "fatigue", "swelling", "chest discomfort"],
+    prevention: ["Treat lung diseases", "Don't smoke", "Avoid pollutants", "Healthy lifestyle"]
+  },
+  { name: "Coronary Artery Disease",
+    symptoms: ["chest pain", "shortness of breath", "fatigue", "heart palpitations"],
+    prevention: ["Eat heart-healthy diet", "Exercise regularly", "Avoid smoking", "Control cholesterol"]
+  },
+  { name: "Corticobasal Degeneration",
+    symptoms: ["stiffness", "tremors", "poor coordination", "speech problems"],
+    prevention: ["No known prevention", "Symptomatic treatment", "Physical therapy", "Supportive care"]
+  },
+  { name: "COVID-19",
+    symptoms: ["fever", "cough", "shortness of breath", "loss of taste"],
+    prevention: ["Vaccination", "Mask wearing", "Social distancing", "Hand hygiene"]
+  },
+  { name: "Coxsackievirus Infection",
+    symptoms: ["fever", "rash", "mouth sores", "sore throat"],
+    prevention: ["Good hygiene", "Avoid close contact", "Don't share utensils", "Disinfect surfaces"]
+  },
+  { name: "Craniopharyngioma",
+    symptoms: ["headaches", "vision problems", "hormonal issues", "growth problems"],
+    prevention: ["No known prevention", "Early detection", "Hormone replacement", "Regular monitoring"]
+  },
+  { name: "Creutzfeldt-Jakob Disease",
+    symptoms: ["dementia", "muscle stiffness", "twitching", "difficulty walking"],
+    prevention: ["Safe medical practices", "Avoid contaminated tissue", "Proper sterilization", "No donor screening"]
+  },
+  { name: "Crohn's Disease",
+    symptoms: ["abdominal pain", "diarrhea", "weight loss", "fatigue"],
+    prevention: ["Healthy diet", "Manage stress", "Don't smoke", "Regular medication"]
+  },
+  { name: "Croup",
+    symptoms: ["barking cough", "hoarseness", "difficulty breathing", "fever"],
+    prevention: ["Hand washing", "Avoid sick children", "Vaccinations", "Humidify air"]
+  },
+  { name: "Cushing's Syndrome",
+    symptoms: ["weight gain", "moon face", "buffalo hump", "skin changes"],
+    prevention: ["Limit steroid use", "Regular checkups", "Manage other conditions", "Healthy lifestyle"]
+  },
+  { name: "Cutaneous Larva Migrans",
+    symptoms: ["itchy rash", "red tracks", "blisters", "swelling"],
+    prevention: ["Wear shoes on beaches", "Avoid contaminated soil", "Treat pets for worms", "Good hygiene"]
+  },
+  { name: "Cyclic Vomiting Syndrome",
+    symptoms: ["recurrent vomiting", "nausea", "pale skin", "lethargy"],
+    prevention: ["Avoid triggers", "Stress management", "Regular sleep", "Medication prophylaxis"]
+  },
+  { name: "Cystic Fibrosis",
+    symptoms: ["salty skin", "persistent cough", "wheezing", "poor growth"],
+    prevention: ["Genetic counseling", "Newborn screening", "Airway clearance techniques", "Prompt treatment"]
+  },
+  { name: "Cysticercosis",
+    symptoms: ["seizures", "headaches", "vision problems", "confusion"],
+    prevention: ["Good hygiene", "Cook pork thoroughly", "Proper sanitation", "Treat tapeworm carriers"]
+  },
+  { name: "Cytomegalovirus Infection",
+    symptoms: ["fever", "fatigue", "swollen glands", "sore throat"],
+    prevention: ["Good hygiene", "Safe sex", "Avoid sharing utensils", "Blood product screening"]
+  },
+  { name: "De Quervain's Tenosynovitis",
+    symptoms: ["wrist pain", "swelling", "difficulty moving thumb", "grinding sensation"],
+    prevention: ["Avoid repetitive motions", "Proper ergonomics", "Take breaks", "Wrist exercises"]
+  },
+  { name: "Deep Vein Thrombosis",
+    symptoms: ["leg swelling", "pain", "redness", "warmth"],
+    prevention: ["Move regularly", "Stay hydrated", "Compression stockings", "Avoid prolonged sitting"]
+  },
+  { name: "Dehydration",
+    symptoms: ["thirst", "dry mouth", "fatigue", "dark urine"],
+    prevention: ["Adequate fluid intake", "Electrolyte balance", "Avoid excessive heat", "Monitor during illness"]
+  },
+  { name: "Dementia",
+    symptoms: ["memory loss", "confusion", "personality changes", "difficulty with tasks"],
+    prevention: ["Mental stimulation", "Social engagement", "Healthy diet", "Physical exercise"]
+  },
+  { name: "Dengue Fever",
+    symptoms: ["high fever", "severe headache", "pain behind eyes", "joint pain"],
+    prevention: ["Mosquito control", "Protective clothing", "Insect repellent", "Eliminate standing water"]
+  },
+  { name: "Dental Caries",
+    symptoms: ["toothache", "sensitivity", "visible holes", "staining"],
+    prevention: ["Regular brushing", "Flossing", "Limit sugar", "Dental checkups"]
+  },
+  { name: "Depersonalization-Derealization Disorder",
+    symptoms: ["detachment from self", "world seems unreal", "emotional numbness", "distorted time perception"],
+    prevention: ["Stress management", "Adequate sleep", "Limit drugs/alcohol", "Therapy"]
+  },
+  { name: "Depression",
+    symptoms: ["persistent sadness", "loss of interest", "fatigue", "changes in sleep"],
+    prevention: ["Social connection", "Regular exercise", "Healthy sleep", "Stress management"]
+  },
+  { name: "Dermatitis",
+    symptoms: ["redness", "itching", "swelling", "blisters"],
+    prevention: ["Avoid irritants", "Moisturize", "Identify allergens", "Stress management"]
+  },
+  { name: "Dermatitis Herpetiformis",
+    symptoms: ["itching", "burning", "blisters", "rashes"],
+    prevention: ["Strict gluten-free diet", "Medication adherence", "Avoid iodine-rich foods", "Stress management"]
+  },
+  { name: "Dermatomyositis",
+    symptoms: ["muscle weakness", "skin rash", "fatigue", "joint pain"],
+    prevention: ["No known prevention", "Sun protection", "Medication adherence", "Physical therapy"]
+  },
+  { name: "Desmoid Tumors",
+    symptoms: ["painless mass", "pain if pressing nerves", "limited movement", "bowel obstruction"],
+    prevention: ["Genetic counseling if FAP", "Regular monitoring", "Avoid trauma", "Early detection"]
+  },
+  { name: "Diabetes Insipidus",
+    symptoms: ["excessive thirst", "large urine volume", "dehydration", "constipation"],
+    prevention: ["Adequate hydration", "Treat underlying causes", "Medication adherence", "Regular monitoring"]
+  },
+  { name: "Diabetes Mellitus",
+    symptoms: ["increased thirst", "frequent urination", "hunger", "weight loss"],
+    prevention: ["Maintain healthy weight", "Exercise regularly", "Balanced diet", "Regular checkups"]
+  },
+  { name: "Diabetic Ketoacidosis",
+    symptoms: ["excessive thirst", "frequent urination", "nausea", "confusion"],
+    prevention: ["Proper insulin management", "Monitor blood sugar", "Stay hydrated", "Sick day rules"]
+  },
+  { name: "Diabetic Nephropathy",
+    symptoms: ["swelling", "fatigue", "nausea", "itching"],
+    prevention: ["Control blood sugar", "Manage blood pressure", "Regular kidney checks", "Healthy lifestyle"]
+  },
+  { name: "Diabetic Neuropathy",
+    symptoms: ["numbness", "tingling", "pain", "weakness"],
+    prevention: ["Control blood sugar", "Regular foot care", "Avoid alcohol", "Healthy lifestyle"]
+  },
+  { name: "Diabetic Retinopathy",
+    symptoms: ["floaters", "blurred vision", "vision loss", "dark areas"],
+    prevention: ["Control blood sugar", "Manage blood pressure", "Regular eye exams", "Healthy lifestyle"]
+  },
+  { name: "Diamond-Blackfan Anemia",    
+    symptoms: ["pale skin", "fatigue", "shortness of breath", "heart abnormalities"],
+    prevention: ["Genetic counseling", "Steroid therapy", "Blood transfusions", "Regular monitoring"]
+  },
+  { name: "Diffuse Idiopathic Skeletal Hyperostosis",
+    symptoms: ["back stiffness", "pain", "difficulty swallowing", "reduced mobility"],
+    prevention: ["Maintain healthy weight", "Regular exercise", "Good posture", "Physical therapy"]
+  },
+  { name: "Diphtheria",
+    symptoms: ["sore throat", "fever", "swollen glands", "weakness"],
+    prevention: ["Vaccination", "Avoid contact with infected individuals", "Practice good hygiene", "Complete antibiotic course if exposed"]
+  },
+  { name: "Diverticulitis",
+    symptoms: ["abdominal pain", "fever", "nausea", "constipation"],
+    prevention: ["High-fiber diet", "Stay hydrated", "Exercise regularly", "Avoid smoking"]
+  },
+  { name: "Down Syndrome",
+    symptoms: ["developmental delay", "characteristic facial features", "heart defects", "learning difficulties"],
+    prevention: ["Genetic counseling", "Prenatal screening", "Early intervention", "Regular health checks"]
+  },
+  { name: "Dressler's Syndrome",
+    symptoms: ["chest pain", "fever", "shortness of breath", "fatigue"],
+    prevention: ["Prompt heart attack treatment", "Anti-inflammatory medication", "Early detection", "Rest"]
+  },
+  { name: "Dumping Syndrome",
+    symptoms: ["cramping", "diarrhea", "nausea", "dizziness"],
+    prevention: ["Diet modification", "Small frequent meals", "Limit fluids with meals", "Avoid simple sugars"]
+  },
+  { name: "Duodenal Ulcer",
+    symptoms: ["abdominal pain", "bloating", "heartburn", "nausea"],
+    prevention: ["Avoid NSAIDs", "Don't smoke", "Limit alcohol", "Manage stress"]
+  },
+  { name: "Dupuytren's Contracture",
+    symptoms: ["thickened palm tissue", "finger bending", "nodules", "difficulty straightening"],
+    prevention: ["Genetic counseling", "Early intervention", "Physical therapy", "Surgery if needed"]
+  },
+  { name: "Dysautonomia",
+    symptoms: ["dizziness", "fainting", "rapid heartbeat", "digestive issues"],
+    prevention: ["Adequate hydration", "Compression garments", "Pace activities", "Avoid triggers"]
+  },
+  { name: "Dyshidrotic Eczema",
+    symptoms: ["blisters on hands/feet", "itching", "redness", "flaking"],
+    prevention: ["Stress management", "Avoid irritants", "Moisturize", "Identify triggers"]
+  },
+  { name: "Dyslexia",
+    symptoms: ["reading difficulties", "spelling problems", "writing challenges", "mixing up letters"],
+    prevention: ["Early intervention", "Specialized education", "Reading support", "Multisensory learning"]
+  },
+  { name: "Dysmenorrhea",
+    symptoms: ["menstrual cramps", "lower back pain", "headache", "nausea"],
+    prevention: ["Regular exercise", "Heat therapy", "Birth control pills", "Stress management"]
+  },
+  { name: "Dyspareunia",
+    symptoms: ["painful intercourse", "burning", "aching", "throbbing"],
+    prevention: ["Adequate lubrication", "Communication with partner", "Treat underlying conditions", "Pelvic floor therapy"]
+  },
+  { name: "Dysphagia",
+    symptoms: ["difficulty swallowing", "choking", "coughing when eating", "weight loss"],
+    prevention: ["Eat slowly", "Small bites", "Proper posture when eating", "Treat underlying causes"]
+  },
+  { name: "Dystonia",
+    symptoms: ["involuntary muscle contractions", "twisting movements", "tremors", "abnormal postures"],
+    prevention: ["Genetic counseling if family history", "Medication management", "Physical therapy", "Stress reduction"]
+  },
+  { name: "Ear Infection",
+    symptoms: ["ear pain", "fluid drainage", "hearing loss", "fever"],
+    prevention: ["Good hygiene", "Avoid smoke", "Vaccinations", "Treat allergies"]
+  },
+  { name: "Eastern Equine Encephalitis",
+    symptoms: ["fever", "headache", "vomiting", "seizures"],
+    prevention: ["Mosquito control", "Protective clothing", "Insect repellent", "Avoid outdoor activities at dusk/dawn"]
+  },
+  { name: "Ebola Virus Disease",
+    symptoms: ["fever", "headache", "muscle pain", "weakness"],
+    prevention: ["Avoid contact with infected individuals", "Practice safe burial practices", "Use personal protective equipment", "Avoid handling bushmeat"]
+  },
+  { name: "Echinococcosis",
+    symptoms: ["abdominal pain", "nausea", "vomiting", "cough"],
+    prevention: ["Good hygiene", "Avoid contact with wild canines", "Proper food handling", "De-worm dogs"]
+  },
+  { name: "Eclampsia",
+    symptoms: ["seizures", "high blood pressure", "headaches", "vision changes"],
+    prevention: ["Regular prenatal care", "Monitor blood pressure", "Early treatment of preeclampsia", "Healthy pregnancy"]
+  },
+  { name: "Ectopic Pregnancy",
+    symptoms: ["abdominal pain", "vaginal bleeding", "dizziness", "shoulder pain"],
+    prevention: ["Treat STIs", "Smoking cessation", "Limit multiple sexual partners", "Early prenatal care"]
+  },
+  { name: "Eczema",
+    symptoms: ["itchy skin", "red patches", "dry skin", "rashes"],
+    prevention: ["Moisturize regularly", "Avoid irritants", "Use mild soaps", "Manage stress"]
+  },
+  { name: "Edwards Syndrome",
+    symptoms: ["growth deficiency", "clenched fists", "heart defects", "developmental delay"],
+    prevention: ["Genetic counseling", "Prenatal screening", "Supportive care", "Palliative care"]
+  },
+  { name: "Ehlers-Danlos Syndrome",
+    symptoms: ["joint hypermobility", "skin elasticity", "easy bruising", "chronic pain"],
+    prevention: ["Genetic counseling", "Joint protection", "Physical therapy", "Avoid injury"]
+  },
+  { name: "Eisenmenger Syndrome",
+    symptoms: ["cyanosis", "shortness of breath", "fainting", "chest pain"],
+    prevention: ["Early repair of heart defects", "Regular cardiac monitoring", "Avoid pregnancy", "Prevent infections"]
+  },
+  { name: "Emphysema",    
+    symptoms: ["shortness of breath", "chronic cough", "fatigue", "weight loss"],
+    prevention: ["Don't smoke", "Avoid air pollutants", "Use inhalers as prescribed", "Pulmonary rehabilitation"]
+  },
+  { name: "Empyema",
+    symptoms: ["chest pain", "fever", "cough", "shortness of breath"],
+    prevention: ["Treat pneumonia promptly", "Complete antibiotic courses", "Good respiratory hygiene", "Vaccinations"]
+  },
+  { name: "Encephalitis",
+    symptoms: ["fever", "headache", "confusion", "seizures"],
+    prevention: ["Vaccination", "Mosquito protection", "Tick prevention", "Good hygiene"]
+  },
+  { name: "Encephalopathy",
+    symptoms: ["confusion", "memory loss", "personality changes", "difficulty concentrating"],
+    prevention: ["Treat underlying causes", "Avoid toxins", "Manage metabolic conditions", "Healthy lifestyle"]
+  },
+  { name: "Endocarditis",
+    symptoms: ["fever", "chills", "fatigue", "muscle aches"],
+    prevention: ["Good oral hygiene", "Prompt treatment of infections", "Prophylactic antibiotics if high risk"]
+  },
+  { name: "Endometriosis",
+    symptoms: ["pelvic pain", "painful periods", "infertility", "fatigue"],
+    prevention: ["Hormonal contraceptives", "Regular exercise", "Healthy diet", "Early diagnosis"]
+  },
+  { name: "Endometrial Cancer",
+    symptoms: ["abnormal bleeding", "pelvic pain", "pain during sex", "unexplained weight loss"],
+    prevention: ["Maintain healthy weight", "Control diabetes", "Consider hormone therapy risks", "Discuss family history with doctor"]
+  },
+  { name: "Eosinophilic Esophagitis",
+    symptoms: ["difficulty swallowing", "food impaction", "chest pain", "heartburn"],
+    prevention: ["Identify food allergens", "Diet modification", "Medication adherence", "Regular monitoring"]
+  },
+  { name: "Epididymitis",
+    symptoms: ["scrotal pain", "swelling", "redness", "fever"],
+    prevention: ["Safe sex", "Treat UTIs", "Good hygiene", "Avoid heavy lifting if inflamed"]
+  },
+  { name: "Epiglottitis",
+    symptoms: ["sore throat", "fever", "difficulty swallowing", "drooling"],
+    prevention: ["Vaccination against Hib", "Prompt treatment of infections", "Good hygiene", "Avoid irritants"]
+  },
+  { name: "Epilepsy",
+    symptoms: ["seizures", "confusion", "staring spells", "uncontrollable movements"],
+    prevention: ["Prevent head injuries", "Treat fevers in children", "Healthy pregnancy practices", "Vaccinate against infections"]
+  },
+  { name: "Erysipelas",
+    symptoms: ["fiery red rash", "swelling", "pain", "fever"],
+    prevention: ["Good skin care", "Treat cuts properly", "Manage edema", "Control diabetes"]
+  },
+  { name: "Erythema Multiforme",
+    symptoms: ["target-shaped lesions", "itching", "fever", "joint pain"],
+    prevention: ["Avoid triggers", "Treat infections", "Medication review", "Symptomatic care"]
+  },
+  { name: "Erythema Nodosum",
+    symptoms: ["painful red nodules", "fever", "joint pain", "fatigue"],
+    prevention: ["Treat underlying conditions", "Avoid medications that trigger", "Rest", "Compression stockings"]
+  },
+  { name: "Erythromelalgia",
+    symptoms: ["burning pain", "redness", "increased skin temperature", "swelling"],
+    prevention: ["Avoid triggers", "Cool limbs", "Elevate affected areas", "Medication management"]
+  },
+  { name: "Esophageal Cancer",
+    symptoms: ["difficulty swallowing", "weight loss", "chest pain", "worsening indigestion"],
+    prevention: ["Avoid smoking", "Limit alcohol", "Eat fruits and vegetables", "Maintain healthy weight"]
+  },
+  { name: "Esophageal Spasms",
+    symptoms: ["chest pain", "difficulty swallowing", "feeling of obstruction", "regurgitation"],
+    prevention: ["Avoid trigger foods", "Eat slowly", "Manage stress", "Medication if needed"]
+  },
+  { name: "Esophageal Varices",
+    symptoms: ["vomiting blood", "black stools", "lightheadedness", "jaundice"],
+    prevention: ["Manage liver disease", "Avoid alcohol", "Regular screening", "Medication if needed"]
+  },
+  { name: "Essential Thrombocythemia",
+    symptoms: ["headache", "dizziness", "chest pain", "burning hands/feet"],
+    prevention: ["No known prevention", "Regular monitoring", "Medication to reduce platelets", "Avoid smoking"]
+  },
+  { name: "Essential Tremor",
+    symptoms: ["shaking hands", "head nodding", "voice tremor", "worsens with movement"],
+    prevention: ["Avoid caffeine", "Stress management", "Medication", "Deep brain stimulation if severe"]
+  },
+  { name: "Ewing Sarcoma",
+    symptoms: ["bone pain", "swelling", "fever", "weight loss"],
+    prevention: ["No known prevention", "Early detection", "Genetic counseling", "Prompt treatment"]
+  },
+  { name: "Exophthalmos",
+    symptoms: ["bulging eyes", "dry eyes", "vision problems", "eye pain"],
+    prevention: ["Manage thyroid disease", "Smoking cessation", "Eye protection", "Artificial tears"]
+  },
+  { name: "Fabry Disease",
+    symptoms: ["burning pain", "skin rash", "reduced sweating", "corneal changes"],
+    prevention: ["Genetic counseling", "Enzyme replacement therapy", "Pain management", "Regular monitoring"]
+  },
+  { name: "Face Blindness",
+    symptoms: ["inability to recognize faces", "social difficulties", "reliance on other cues", "anxiety"],
+    prevention: ["No known prevention", "Compensation strategies", "Social support", "Therapy"]
+  },
+  { name: "Factitious Disorder",
+    symptoms: ["faking illness", "self-harm", "frequent hospitalizations", "extensive medical knowledge"],
+    prevention: ["Early psychological intervention", "Therapy", "Stress management", "Support system"]
+  },
+  { name: "Familial Adenomatous Polyposis",
+    symptoms: ["multiple colorectal polyps", "abdominal pain", "blood in stool", "diarrhea"],
+    prevention: ["Genetic testing", "Regular colonoscopy", "Prophylactic colectomy", "Healthy diet"]
+  },
+  { name: "Familial Hypercholesterolemia",
+    symptoms: ["high cholesterol", "xanthomas", "early heart disease", "corneal arcus"],
+    prevention: ["Genetic counseling", "Cholesterol-lowering medication", "Healthy lifestyle", "Regular monitoring"]
+  },
+  { name: "Fanconi Anemia",
+    symptoms: ["birth defects", "bone marrow failure", "developmental delay", "increased cancer risk"],
+    prevention: ["Genetic counseling", "Regular blood tests", "Cancer screening", "Avoid toxins"]
+  },
+  { name: "Farber's Disease",
+    symptoms: ["hoarse cry", "joint swelling", "nodules under skin", "developmental delay"],
+    prevention: ["Genetic counseling", "Supportive care", "Pain management", "Physical therapy"]
+  },
+  { name: "Fatty Liver Disease",
+    symptoms: ["fatigue", "abdominal discomfort", "jaundice", "swelling"],
+    prevention: ["Maintain healthy weight", "Limit alcohol", "Healthy diet", "Regular exercise"]
+  },
+  { name: "Fetal Alcohol Syndrome",
+    symptoms: ["facial abnormalities", "growth deficiencies", "learning disabilities", "behavioral problems"],
+    prevention: ["Avoid alcohol during pregnancy", "Education", "Birth control if drinking", "Early intervention"]
+  },
+  { name: "Fibromyalgia",
+    symptoms: ["widespread pain", "fatigue", "sleep problems", "memory issues"],
+    prevention: ["Stress management", "Regular gentle exercise", "Good sleep hygiene", "Balanced diet"]
+  },
+  { name: "Filariasis",
+    symptoms: ["swelling", "skin thickening", "fever", "pain"],
+    prevention: ["Mosquito control", "Protective clothing", "Insect repellent", "Mass drug administration in endemic areas"]
+  },
+  { name: "Flat Feet",
+    symptoms: ["foot pain", "swelling", "difficulty standing on toes", "uneven shoe wear"],
+    prevention: ["Proper footwear", "Arch supports", "Foot exercises", "Maintain healthy weight"]
+  },
+  { name: "Flu",
+    symptoms: ["fever", "cough", "sore throat", "muscle aches"],
+    prevention: ["Annual vaccination", "Hand hygiene", "Avoid sick people", "Cover coughs"]
+  },
+  { name: "Folate Deficiency",
+    symptoms: ["fatigue", "mouth sores", "gray hair", "growth problems"],
+    prevention: ["Folate-rich diet", "Supplements if needed", "Limit alcohol", "Treat malabsorption"]
+  },
+  { name: "Food Poisoning",
+    symptoms: ["nausea", "vomiting", "diarrhea", "abdominal cramps"],
+    prevention: ["Safe food handling", "Proper cooking", "Hand washing", "Refrigerate promptly"]
+  },
+  { name: "Frontotemporal Dementia",
+    symptoms: ["personality changes", "language difficulties", "compulsive behaviors", "movement problems"],
+    prevention: ["No known prevention", "Genetic counseling if family history", "Supportive care", "Therapy"]
+  },
+  { name: "Frostbite",
+    symptoms: ["numbness", "tingling", "pale skin", "blistering"],
+    prevention: ["Dress in layers", "Protect extremities", "Limit exposure", "Stay dry"]
+  },
+  { name: "Frozen Shoulder",
+    symptoms: ["shoulder pain", "stiffness", "limited movement", "discomfort at night"],
+    prevention: ["Regular movement", "Physical therapy after injury", "Manage diabetes", "Avoid immobility"]
+  },
+  { name: "Fuchs' Dystrophy",
+    symptoms: ["blurred vision", "glare", "eye pain", "cloudy cornea"],
+    prevention: ["No known prevention", "Genetic counseling", "Eye protection", "Regular eye exams"]
+  },
+  { name: "Functional Neurological Disorder",
+    symptoms: ["weakness", "seizures", "tremors", "sensory symptoms"],
+    prevention: ["Stress management", "Early intervention", "Physical therapy", "Psychological support"]
+  },
+  { name: "Galactorrhea",
+    symptoms: ["milky nipple discharge", "headaches", "vision changes", "irregular periods"],
+    prevention: ["Avoid nipple stimulation", "Medication review", "Treat underlying causes", "Regular checkups"]
+  },
+  { name: "Gallstones",
+    symptoms: ["abdominal pain", "back pain", "nausea", "vomiting"],
+    prevention: ["Maintain healthy weight", "Healthy diet", "Regular meals", "Gradual weight loss"]
+  },
+  { name: "Ganglion Cyst",
+    symptoms: ["lump", "pain", "tingling", "muscle weakness"],
+    prevention: ["Avoid joint stress", "Proper ergonomics", "Joint protection", "Early treatment"]
+  },
+  { name: "Gastric Ulcer",
+    symptoms: ["abdominal pain", "bloating", "heartburn", "nausea"],
+    prevention: ["Avoid NSAIDs", "Don't smoke", "Limit alcohol", "Manage stress"]
+  },
+  { name: "Gastritis",  
+    symptoms: ["abdominal pain", "nausea", "vomiting", "indigestion"],
+    prevention: ["Limit alcohol", "Avoid NSAIDs", "Manage stress", "Treat H. pylori"]
+  },
+  { name: "Gastroenteritis",
+    symptoms: ["diarrhea", "abdominal cramps", "nausea", "vomiting"],
+    prevention: ["Hand washing", "Safe food handling", "Clean water", "Avoid sick people"]
+  },
+  { name: "Gastroesophageal Reflux Disease",
+    symptoms: ["heartburn", "regurgitation", "chest pain", "difficulty swallowing"],
+    prevention: ["Maintain healthy weight", "Avoid trigger foods", "Eat smaller meals", "Don't lie down after eating"]
+  },
+  { name: "Gaucher's Disease",
+    symptoms: ["enlarged liver", "enlarged spleen", "bone pain", "anemia"],
+    prevention: ["Genetic counseling", "Enzyme replacement therapy", "Regular monitoring", "Bone health management"]
+  },
+  { name: "Generalized Anxiety Disorder", 
+    symptoms: ["excessive worry", "restlessness", "fatigue", "difficulty concentrating"],
+    prevention: ["Stress management", "Regular exercise", "Limit caffeine", "Therapy"]
+  },
+  { name: "Genital Herpes",
+    symptoms: ["painful sores", "itching", "burning", "flu-like symptoms"],
+    prevention: ["Safe sex", "Limit partners", "Antiviral medication", "Avoid sex during outbreaks"]
+  },
+  { name: "Genital Warts",
+    symptoms: ["small bumps", "itching", "discomfort", "bleeding"],
+    prevention: ["HPV vaccination", "Safe sex", "Limit partners", "Regular checkups"]
+  },
+  { name: "Gerstmann Syndrome",
+    symptoms: ["difficulty writing", "problems with math", "right-left confusion", "finger agnosia"],
+    prevention: ["No known prevention", "Cognitive rehabilitation", "Educational support", "Therapy"]
+  },
+  { name: "Giant Cell Arteritis",
+    symptoms: ["headache", "scalp tenderness", "jaw pain", "vision loss"],
+    prevention: ["No known prevention", "Early treatment", "Corticosteroids", "Regular monitoring"]
+  },
+  { name: "Giardiasis",
+    symptoms: ["diarrhea", "gas", "abdominal cramps", "nausea"],
+    prevention: ["Practice good hygiene", "Drink clean water", "Avoid swallowing water while swimming", "Wash fruits and vegetables"]
+  },
+  { name: "Gilbert's Syndrome",
+    symptoms: ["mild jaundice", "fatigue", "abdominal discomfort", "nausea"],
+    prevention: ["Avoid fasting", "Stay hydrated", "Limit alcohol", "Manage stress"]
+  },
+  { name: "Gingivitis",
+    symptoms: ["red gums", "swelling", "bleeding", "bad breath"],
+    prevention: ["Regular brushing", "Flossing", "Dental checkups", "Don't smoke"]
+  },
+  { name: "Glaucoma",
+    symptoms: ["vision loss", "eye pain", "blurred vision", "halos around lights"],
+    prevention: ["Regular eye exams", "Use prescribed eye drops", "Avoid smoking", "Maintain healthy diet"]
+  },
+  { name: "Glioblastoma",
+    symptoms: ["headaches", "seizures", "nausea", "personality changes"],
+    prevention: ["No known prevention", "Limit radiation exposure", "Healthy lifestyle", "Early detection"]
+  },
+  { name: "Glioma",
+    symptoms: ["headaches", "seizures", "memory loss", "speech difficulties"],
+    prevention: ["No known prevention", "Limit radiation exposure", "Healthy lifestyle", "Regular checkups"]
+  },
+  { name: "Glomerulonephritis",
+    symptoms: ["blood in urine", "foamy urine", "swelling", "high blood pressure"],
+    prevention: ["Treat infections promptly", "Manage conditions", "Avoid nephrotoxins", "Regular checkups"]
+  },
+  { name: "Glossitis",
+    symptoms: ["tongue swelling", "redness", "pain", "difficulty speaking"],
+    prevention: ["Good oral hygiene", "Avoid irritants", "Treat deficiencies", "Stay hydrated"]
+  },
+  { name: "Glucose-6-Phosphate Dehydrogenase Deficiency",
+    symptoms: ["fatigue", "pale skin", "dark urine", "jaundice"],
+    prevention: ["Avoid trigger foods", "Medication caution", "Treat infections promptly", "Genetic counseling"]
+  },
+  { name: "Goiter",
+    symptoms: ["neck swelling", "tightness", "coughing", "difficulty swallowing"],
+    prevention: ["Adequate iodine", "Treat thyroid conditions", "Regular checkups", "Healthy diet"]
+  },
+  { name: "Gonorrhea",
+    symptoms: ["painful urination", "discharge", "pelvic pain", "testicular pain"],
+    prevention: ["Safe sex", "Limit partners", "Regular testing", "Partner notification"]
+  },
+  { name: "Gout",
+    symptoms: ["severe joint pain", "swelling", "redness", "limited movement"],
+    prevention: ["Limit purine-rich foods", "Stay hydrated", "Maintain healthy weight", "Avoid alcohol"]
+  },
+  { name: "Granuloma Annulare",
+    symptoms: ["ring-shaped lesions", "skin-colored bumps", "mild itching", "no scaling"],
+    prevention: ["No known prevention", "Treat underlying conditions", "Topical steroids", "Phototherapy"]
+  },
+  { name: "Graves' Disease",
+    symptoms: ["anxiety", "tremor", "heat sensitivity", "goiter"],
+    prevention: ["Stress management", "No smoking", "Regular checkups", "Medication adherence"]
+  },
+  { name: "Guillain-Barré Syndrome",
+    symptoms: ["weakness", "tingling", "pain", "paralysis"],
+    prevention: ["Treat infections promptly", "Vaccinations", "Good hygiene", "Early treatment"]
+  },
+  { name: "H1N1 Influenza",
+    symptoms: ["fever", "cough", "sore throat", "body aches"],
+    prevention: ["Vaccination", "Hand hygiene", "Avoid sick people", "Cover coughs"]
+  },
+  { name: "Hair Loss",
+    symptoms: ["thinning hair", "bald patches", "excessive shedding", "receding hairline"],
+    prevention: ["Gentle hair care", "Balanced diet", "Stress management", "Treat underlying conditions"]
+  },
+  { name: "Hammer Toe",
+    symptoms: ["bent toe", "pain", "corns", "difficulty walking"],
+    prevention: ["Proper footwear", "Toe exercises", "Foot care", "Treat foot problems early"]
+  },
+  { name: "Hand-Foot-and-Mouth Disease",
+    symptoms: ["fever", "mouth sores", "skin rash", "loss of appetite"],
+    prevention: ["Good hygiene", "Avoid close contact", "Disinfect surfaces", "Stay home if infected"]
+  },
+  { name: "Hashimoto's Thyroiditis",
+    symptoms: ["fatigue", "weight gain", "pale skin", "joint pain"],
+    prevention: ["Regular monitoring", "Medication adherence", "Healthy lifestyle", "Stress management"]
+  },
+  { name: "Head Lice",
+    symptoms: ["itching", "visible lice", "nits on hair shafts", "sores from scratching"],
+    prevention: ["Avoid head-to-head contact", "Don't share personal items", "Regular checks", "Treatment if infected"]
+  },
+  { name: "Hearing Loss",
+    symptoms: ["muffled hearing", "difficulty understanding", "need for volume increase"],
+    prevention: ["Hearing protection", "Avoid loud noise", "Healthy lifestyle", "Regular checkups"]
+  },
+  { name: "Heart Attack",
+    symptoms: ["chest pain", "shortness of breath", "nausea", "cold sweat"],
+    prevention: ["Healthy lifestyle", "Control blood pressure", "Manage cholesterol", "Don't smoke"]
+  },
+  { name: "Heart Failure",
+    symptoms: ["shortness of breath", "fatigue", "swelling in legs", "rapid heartbeat"],
+    prevention: ["Control blood pressure", "Manage diabetes", "Healthy diet", "Regular exercise"]
+  },
+  { name: "Heat Exhaustion",
+    symptoms: ["heavy sweating", "weakness", "dizziness", "nausea"],
+    prevention: ["Stay hydrated", "Avoid extreme heat", "Wear appropriate clothing", "Take breaks"]
+  },
+  { name: "Heat Stroke",
+    symptoms: ["high body temperature", "confusion", "nausea", "rapid heartbeat"],
+    prevention: ["Stay hydrated", "Avoid extreme heat", "Wear appropriate clothing", "Take breaks"]
+  },
+  { name: "Heavy Metal Poisoning",
+    symptoms: ["nausea", "vomiting", "abdominal pain", "neurological symptoms"],
+    prevention: ["Workplace safety", "Proper handling", "Avoid contaminated food/water", "Regular testing if exposed"]
+  },
+  { name: "Hemangioma",
+    symptoms: ["red birthmark", "raised skin lesion", "possible bleeding", "ulceration"],
+    prevention: ["No known prevention", "Early treatment if problematic", "Protection from trauma", "Regular monitoring"]
+  },
+  { name: "Hemochromatosis",
+    symptoms: ["joint pain", "fatigue", "abdominal pain", "loss of libido"],
+    prevention: ["Genetic testing", "Regular blood donation", "Avoid iron supplements", "Limit vitamin C"]
+  },
+  { name: "Hemolytic Uremic Syndrome",
+    symptoms: ["diarrhea", "abdominal pain", "decreased urination", "pale skin"],
+    prevention: ["Cook meat thoroughly", "Practice good hygiene", "Avoid unpasteurized products", "Proper food handling"]
+  },
+  { name: "Hemophilia",
+    symptoms: ["excessive bleeding", "bruising", "joint pain", "blood in urine"],
+    prevention: ["Genetic counseling", "Avoid injury", "Regular treatment", "Avoid certain medications"]
+  },
+  { name: "Hemorrhoids",
+    symptoms: ["rectal bleeding", "itching", "pain", "swelling"],
+    prevention: ["High-fiber diet", "Stay hydrated", "Exercise", "Avoid straining"]
+  },
+  { name: "Hantavirus Pulmonary Syndrome",
+    symptoms: ["fever", "muscle aches", "headache", "cough"],
+    prevention: ["Avoid rodent-infested areas", "Seal homes against rodents", "Use proper cleaning methods for rodent areas", "Wear masks when cleaning contaminated areas"]
+  },
+  { name: "Hepatitis A",
+    symptoms: ["fatigue", "jaundice", "abdominal pain", "nausea"],
+    prevention: ["Vaccination", "Practice good hygiene", "Drink clean water", "Avoid contaminated food"]
+  },
+  { name: "Hepatitis B",
+    symptoms: ["jaundice", "fatigue", "abdominal pain", "nausea"],
+    prevention: ["Vaccination", "Avoid sharing needles", "Practice safe sex", "Screen blood donations"]
+  },
+  { name: "Hepatitis C",
+    symptoms: ["fatigue", "jaundice", "abdominal pain", "loss of appetite"],
+    prevention: ["Avoid sharing needles", "Screen blood products", "Practice safe sex", "Regular testing"]
+  },
+  { name: "Hepatitis D",
+    symptoms: ["jaundice", "abdominal pain", "joint pain", "nausea"],
+    prevention: ["Hepatitis B vaccination", "Avoid sharing needles", "Practice safe sex", "Screen blood products"]
+  },
+  { name: "Hepatitis E",
+    symptoms: ["jaundice", "fatigue", "nausea", "abdominal pain"],
+    prevention: ["Practice good hygiene", "Drink clean water", "Avoid undercooked meat", "Proper sanitation"]
+  },
+  { name: "Hereditary Hemorrhagic Telangiectasia",
+    symptoms: ["nosebleeds", "skin discoloration", "shortness of breath", "GI bleeding"],
+    prevention: ["Genetic counseling", "Avoid nose trauma", "Treat AVMs", "Regular screening"]
+  },
+  { name: "Hernia",
+    symptoms: ["bulge", "pain", "heaviness", "discomfort"],
+    prevention: ["Maintain healthy weight", "Proper lifting", "Avoid straining", "High-fiber diet"]
+  },
+  { name: "Herniated Disk", 
+    symptoms: ["back pain", "leg pain", "numbness", "weakness"],
+    prevention: ["Proper lifting", "Good posture", "Core strengthening", "Maintain healthy weight"]
+  },
+  { name: "Herpes Simplex",
+    symptoms: ["painful blisters", "itching", "tingling", "flu-like symptoms"],
+    prevention: ["Avoid contact with sores", "Don't share personal items", "Antiviral medication", "Stress management"]
+  },
+  { name: "Herpes Zoster",
+    symptoms: ["painful rash", "blisters", "itching", "fever"],
+    prevention: ["Vaccination", "Healthy immune system", "Stress management", "Avoid contact with susceptible individuals"]
+  },
+  { name: "Hiatal Hernia",
+    symptoms: ["heartburn", "chest pain", "difficulty swallowing", "regurgitation"],
+    prevention: ["Maintain healthy weight", "Avoid large meals", "Don't lie down after eating", "Elevate head of bed"]
+  },
+  { name: "Hiccups",
+    symptoms: ["involuntary contractions", "characteristic sound", "chest discomfort", "interrupted breathing"],
+    prevention: ["Eat slowly", "Avoid carbonated drinks", "Limit alcohol", "Manage stress"]
+  },
+  { name: "Hidradenitis Suppurativa",
+    symptoms: ["painful lumps", "abscesses", "scarring", "tunnels under skin"],
+    prevention: ["Weight management", "Loose clothing", "Smoking cessation", "Good hygiene"]
+  },
+  { name: "High Blood Pressure",
+    symptoms: ["often none", "headaches", "shortness of breath", "nosebleeds"],
+    prevention: ["Healthy diet", "Regular exercise", "Limit alcohol", "Manage stress"]
+  },
+  { name: "Hirsutism",
+    symptoms: ["excessive hair growth", "male-pattern hair", "acne", "deepening voice"],
+    prevention: ["Treat underlying causes", "Hormonal management", "Cosmetic approaches", "Weight management"]
+  },
+  { name: "HIV/AIDS",
+    symptoms: ["fever", "fatigue", "weight loss", "night sweats"],
+    prevention: ["Practice safe sex", "Avoid sharing needles", "Get tested regularly", "Use PrEP if at risk"]
+  },
+  { name: "Hives",
+    symptoms: ["raised welts", "itching", "redness", "swelling"],
+    prevention: ["Avoid triggers", "Identify allergens", "Stress management", "Medication as needed"]
+  },
+  { name: "Hodgkin's Lymphoma",
+    symptoms: ["swollen lymph nodes", "fever", "night sweats", "weight loss"],
+    prevention: ["Avoid HIV infection", "Reduce pesticide exposure", "Maintain healthy immune system", "Avoid unnecessary radiation"]
+  },
+  { name: "Horner's Syndrome",
+    symptoms: ["drooping eyelid", "constricted pupil", "decreased sweating", "sunken appearance"],
+    prevention: ["Prevent injuries", "Treat underlying causes", "Regular checkups", "Early detection"]
+  },
+  { name: "HPV Infection",
+    symptoms: ["warts", "often none", "abnormal Pap smear", "oral lesions"],
+    prevention: ["Vaccination", "Safe sex", "Limit partners", "Regular screening"]
+  },
+  { name: "Huntington's Disease",
+    symptoms: ["involuntary movements", "emotional problems", "cognitive decline", "difficulty speaking"],
+    prevention: ["Genetic counseling", "Maintain healthy lifestyle", "Regular exercise", "Mental stimulation"]
+  },
+  { name: "Hydrocephalus",
+    symptoms: ["head enlargement", "headache", "nausea", "vision problems"],
+    prevention: ["Prevent infections", "Avoid head injuries", "Genetic counseling", "Prenatal care"]
+  },
+  { name: "Hydronephrosis",
+    symptoms: ["flank pain", "urinary symptoms", "nausea", "fever"],
+    prevention: ["Treat kidney stones", "Manage prostate conditions", "Regular checkups", "Stay hydrated"]
+  },
+  { name: "Hypercalcemia",
+    symptoms: ["thirst", "frequent urination", "constipation", "bone pain"],
+    prevention: ["Treat underlying causes", "Adequate hydration", "Medication review", "Regular monitoring"]
+  },
+  { name: "Hyperemesis Gravidarum",
+    symptoms: ["severe nausea", "vomiting", "dehydration", "weight loss"],
+    prevention: ["Small frequent meals", "Ginger", "Vitamin B6", "Medical care if severe"]
+  },
+  { name: "Hyperlipidemia",
+    symptoms: ["often none", "xanthomas", "corneal arcus", "chest pain"],
+    prevention: ["Healthy diet", "Regular exercise", "Maintain healthy weight", "Medication if needed"]
+  },
+  { name: "Hyperparathyroidism",
+    symptoms: ["bone pain", "kidney stones", "fatigue", "depression"],
+    prevention: ["Adequate calcium", "Vitamin D supplementation", "Regular checkups", "Treat if symptomatic"]
+  },
+  { name: "Hyperthyroidism",
+    symptoms: ["weight loss", "rapid heartbeat", "nervousness", "sweating"],
+    prevention: ["Regular checkups", "Medication adherence", "Stress management", "Avoid excess iodine"]
+  },
+  { name: "Hypertrophic Cardiomyopathy",
+    symptoms: ["shortness of breath", "chest pain", "fainting", "palpitations"],
+    prevention: ["Genetic counseling", "Regular cardiac screening", "Avoid strenuous exercise", "Medication adherence"]
+  },
+  { name: "Hypochondria",
+    symptoms: ["preoccupation with illness", "excessive worry", "frequent doctor visits", "anxiety"],
+    prevention: ["Early intervention", "Cognitive behavioral therapy", "Stress management", "Regular checkups with one doctor"]
+  },
+  { name: "Hypoglycemia",
+    symptoms: ["shaking", "sweating", "hunger", "confusion"],
+    prevention: ["Regular meals", "Monitor blood sugar", "Carry snacks", "Medication adjustment"]
+  },
+  { name: "Hyponatremia",
+    symptoms: ["nausea", "headache", "confusion", "seizures"],
+    prevention: ["Adequate electrolyte intake", "Moderate water intake", "Treat underlying causes", "Monitor during endurance events"]
+  },
+  { name: "Hypoparathyroidism",
+    symptoms: ["tingling", "muscle cramps", "fatigue", "dry skin"],
+    prevention: ["Care with thyroid surgery", "Calcium supplementation", "Vitamin D", "Regular monitoring"]
+  },
+  { name: "Hypothermia",
+    symptoms: ["shivering", "confusion", "slurred speech", "weak pulse"],
+    prevention: ["Dress appropriately", "Limit exposure", "Stay dry", "Seek shelter"]
+  },
+  { name: "Hypothyroidism",
+    symptoms: ["fatigue", "weight gain", "cold intolerance", "constipation"],
+    prevention: ["Adequate iodine", "Regular checkups", "Medication adherence", "Balanced diet"]
+  },
+  { name: "Idiopathic Thrombocytopenic Purpura",
+    symptoms: ["easy bruising", "petechiae", "bleeding", "fatigue"],
+    prevention: ["No known prevention", "Treat infections", "Avoid certain medications", "Regular monitoring"]
+  },
+  { name: "Impetigo",
+    symptoms: ["red sores", "blisters", "honey-colored crusts", "itching"],
+    prevention: ["Good hygiene", "Keep clean", "Avoid sharing", "Treat cuts promptly"]
+  },
+  { name: "Inflammatory Bowel Disease",
+    symptoms: ["abdominal pain", "diarrhea", "fatigue", "weight loss"],
+    prevention: ["Healthy diet", "Manage stress", "Don't smoke", "Regular medication"]
+  },
+  { name: "Influenza",
+    symptoms: ["fever", "cough", "sore throat", "muscle aches"],
+    prevention: ["Annual vaccination", "Hand hygiene", "Avoid sick people", "Cover coughs"]
+  },
+  { name: "Ingrown Toenail",  
+    symptoms: ["pain", "redness", "swelling", "infection"],
+    prevention: ["Proper nail trimming", "Comfortable footwear", "Good foot hygiene", "Avoid injury"]
+  },
+  { name: "Insomnia",
+    symptoms: ["difficulty falling asleep", "waking during night", "early waking", "daytime fatigue"],
+    prevention: ["Consistent sleep schedule", "Relaxing bedtime routine", "Limit screens before bed", "Avoid caffeine late"]
+  },
+  { name: "Interstitial Cystitis",
+    symptoms: ["pelvic pain", "urinary urgency", "frequency", "pain during sex"],
+    prevention: ["Avoid trigger foods", "Stress management", "Bladder training", "Physical therapy"]
+  },
+  { name: "Interstitial Lung Disease",
+    symptoms: ["shortness of breath", "dry cough", "fatigue", "weight loss"],
+    prevention: ["Avoid pollutants", "Don't smoke", "Protective equipment", "Treat underlying conditions"]
+  },
+  { name: "Iron Deficiency Anemia",
+    symptoms: ["fatigue", "pale skin", "shortness of breath", "headaches"],
+    prevention: ["Iron-rich diet", "Treat underlying causes", "Vitamin C to enhance absorption", "Supplement if needed"]
+  },
+  { name: "Irritable Bowel Syndrome",
+    symptoms: ["abdominal pain", "bloating", "diarrhea", "constipation"],
+    prevention: ["Identify trigger foods", "Manage stress", "Regular exercise", "Adequate fiber"]
+  },
+  { name: "Jaundice",
+    symptoms: ["yellow skin", "yellow eyes", "dark urine", "pale stools"],
+    prevention: ["Treat underlying causes", "Vaccinate against hepatitis", "Limit alcohol", "Avoid toxins"]
+  },
+  { name: "Kawasaki Disease",
+    symptoms: ["fever", "rash", "swollen hands", "red eyes"],
+    prevention: ["Prompt treatment", "IVIG therapy", "Aspirin therapy", "Cardiac monitoring"]
+  },
+  { name: "Keloids",  
+    symptoms: ["raised scars", "itching", "pain", "limited mobility"],
+    prevention: ["Avoid unnecessary cuts", "Early treatment", "Pressure therapy", "Silicon sheets"]
+  },
+  { name: "Kidney Cancer",
+    symptoms: ["blood in urine", "back pain", "weight loss", "fatigue"],
+    prevention: ["Don't smoke", "Maintain healthy weight", "Control blood pressure", "Avoid toxin exposure"]
+  },
+  { name: "Kidney Infection",
+    symptoms: ["back pain", "fever", "urinary symptoms", "nausea"],
+    prevention: ["Treat UTIs promptly", "Stay hydrated", "Good hygiene", "Empty bladder after sex"]
+  },
+  { name: "Kidney Stones",
+    symptoms: ["severe pain", "blood in urine", "nausea", "urinary urgency"],
+    prevention: ["Stay hydrated", "Limit salt", "Moderate protein", "Dietary changes based on stone type"]
+  },
+  { name: "Klinefelter Syndrome",
+    symptoms: ["tall stature", "small testes", "infertility", "learning difficulties"],
+    prevention: ["Genetic counseling", "Testosterone therapy", "Educational support", "Regular health monitoring"]
+  },
+  { name: "Lactose Intolerance",
+    symptoms: ["bloating", "diarrhea", "gas", "abdominal cramps"],
+    prevention: ["Limit dairy", "Lactase supplements", "Choose lactose-free products", "Calcium from other sources"]
+  },
+  { name: "Laryngeal Cancer",
+    symptoms: ["hoarseness", "throat pain", "cough", "difficulty swallowing"],
+    prevention: ["Don't smoke", "Limit alcohol", "Voice rest", "Regular checkups if high risk"]
+  },
+  { name: "Laryngitis",
+    symptoms: ["hoarseness", "weak voice", "throat pain", "dry cough"],
+    prevention: ["Avoid strain", "Stay hydrated", "Avoid smoke", "Rest voice"]
+  },
+  { name: "Lead Poisoning",
+    symptoms: ["abdominal pain", "headache", "memory loss", "tingling"],
+    prevention: ["Remove lead sources", "Proper hygiene", "Home testing", "Regular screening"]
+  },
+  { name: "Legionnaires' Disease",
+    symptoms: ["cough", "shortness of breath", "fever", "muscle aches"],
+    prevention: ["Maintain water systems", "Avoid stagnant water", "Use proper disinfection", "Seek prompt treatment for symptoms"]
+  },
+  { name: "Leukemia",
+    symptoms: ["fatigue", "fever", "frequent infections", "easy bruising"],
+    prevention: ["Avoid exposure to chemicals", "Avoid smoking", "Limit radiation exposure", "Maintain healthy lifestyle"]
+  },
+  { name: "Lice",
+    symptoms: ["itching", "visible insects", "nits on hair", "sores from scratching"],
+    prevention: ["Avoid head-to-head contact", "Don't share personal items", "Regular checks", "Treatment if infected"]
+  },
+  { name: "Lipoma",
+    symptoms: ["soft movable lump", "usually painless", "slow growth", "rubbery texture"],
+    prevention: ["No known prevention", "Healthy lifestyle", "Regular monitoring", "Surgical removal if problematic"]
+  },
+  { name: "Listeriosis",
+    symptoms: ["fever", "muscle aches", "nausea", "diarrhea"],
+    prevention: ["Avoid unpasteurized dairy", "Cook meat thoroughly", "Wash produce", "Practice good hygiene"]
+  },
+  { name: "Liver Cancer",
+    symptoms: ["weight loss", "loss of appetite", "upper abdominal pain", "jaundice"],
+    prevention: ["Limit alcohol", "Vaccinate against hepatitis", "Maintain healthy weight", "Avoid aflatoxin exposure"]
+  },
+  { name: "Lockjaw",
+    symptoms: ["jaw stiffness", "difficulty swallowing", "muscle spasms", "fever"],
+    prevention: ["Tetanus vaccination", "Wound care", "Proper hygiene", "Seek medical attention for deep wounds"]
+  },
+  { name: "Long COVID",
+    symptoms: ["fatigue", "shortness of breath", "brain fog", "chest pain"],
+    prevention: ["COVID vaccination", "Early treatment", "Pace activities", "Rehabilitation"]
+  },
+  { name: "Lou Gehrig's Disease",
+    symptoms: ["muscle weakness", "twitching", "stiffness", "slurred speech"],
+    prevention: ["Avoid toxins", "Maintain healthy lifestyle", "Regular exercise", "Balanced diet"]
+  },
+  { name: "Lung Cancer",
+    symptoms: ["persistent cough", "chest pain", "shortness of breath", "coughing up blood"],
+    prevention: ["Don't smoke", "Avoid secondhand smoke", "Test for radon", "Protective equipment if exposed to carcinogens"]
+  },
+  { name: "Lupus",
+    symptoms: ["butterfly rash", "joint pain", "fatigue", "fever"],
+    prevention: ["Sun protection", "Stress management", "Regular checkups", "Medication adherence"]
+  },
+  { name: "Lyme Disease",
+    symptoms: ["bullseye rash", "fever", "headache", "fatigue"],
+    prevention: ["Tick prevention", "Protective clothing", "Check for ticks", "Remove ticks promptly"]
+  },
+  { name: "Lymphangioleiomyomatosis",
+    symptoms: ["shortness of breath", "cough", "chest pain", "collapse"],
+    prevention: ["No known prevention", "Regular monitoring", "Oxygen therapy", "Lung transplantation if severe"]
+  },
+  { name: "Lymphedema",
+    symptoms: ["swelling", "heaviness", "tightness", "limited mobility"],
+    prevention: ["Avoid injury to affected area", "Compression garments", "Elevate limb", "Exercise"]
+  },
+  { name: "Lymphoma",
+    symptoms: ["swollen lymph nodes", "fever", "night sweats", "weight loss"],
+    prevention: ["Avoid HIV infection", "Reduce pesticide exposure", "Maintain healthy immune system", "Avoid unnecessary radiation"]
+  },
+  { name: "Macular Degeneration",
+    symptoms: ["blurred vision", "blind spots", "difficulty adapting", "reduced intensity"],
+    prevention: ["Don't smoke", "Healthy diet", "Exercise", "Sun protection"]
+  },
+  { name: "Malaria",
+    symptoms: ["fever", "chills", "headache", "nausea"],
+    prevention: ["Mosquito nets", "Insect repellent", "Antimalarial drugs", "Eliminate standing water"]
+  },
+  { name: "Marfan Syndrome",
+    symptoms: ["tall stature", "long limbs", "heart issues", "eye problems"],
+    prevention: ["Genetic counseling", "Regular cardiac monitoring", "Avoid contact sports", "Early intervention"]
+  },
+  { name: "Mastitis",
+    symptoms: ["breast pain", "swelling", "redness", "fever"],
+    prevention: ["Proper breastfeeding technique", "Complete emptying of breasts", "Good hygiene", "Avoid tight bras"]
+  },
+  { name: "Measles",  
+    symptoms: ["fever", "cough", "runny nose", "rash"],
+    prevention: ["Vaccination", "Avoid contact with infected individuals", "Practice good hygiene", "Isolate if infected"]
+  },
+  { name: "Melanoma",
+    symptoms: ["changing mole", "asymmetry", "border irregularity", "color variation"],
+    prevention: ["Sun protection", "Avoid tanning beds", "Regular skin checks", "Early treatment"]
+  },
+  { name: "Ménière's Disease",
+    symptoms: ["vertigo", "hearing loss", "tinnitus", "ear fullness"],
+    prevention: ["Low-salt diet", "Stress management", "Avoid caffeine", "Regular sleep"]
+  },
+  { name: "Meningitis",
+    symptoms: ["fever", "headache", "stiff neck", "sensitivity to light"],
+    prevention: ["Vaccination", "Good hygiene", "Avoid sharing utensils", "Boost immune system"]
+  },
+  { name: "Menopause",
+    symptoms: ["hot flashes", "night sweats", "mood changes", "vaginal dryness"],
+    prevention: ["Healthy lifestyle", "Regular exercise", "Balanced diet", "Hormone therapy if appropriate"]
+  },
+  { name: "Mesothelioma",
+    symptoms: ["shortness of breath", "chest pain", "cough", "fatigue"],
+    prevention: ["Avoid asbestos exposure", "Use protective equipment", "Follow safety protocols", "Regular medical monitoring"]
+  },
+  { name: "Migraine",
+    symptoms: ["throbbing headache", "nausea", "sensitivity to light", "aura"],
+    prevention: ["Identify triggers", "Regular sleep", "Stay hydrated", "Manage stress"]
+  },
+  { name: "Miscarriage",
+    symptoms: ["vaginal bleeding", "abdominal pain", "tissue passing", "loss of pregnancy symptoms"],
+    prevention: ["Healthy pregnancy", "Avoid alcohol/drugs", "Manage chronic conditions", "Early prenatal care"]
+  },
+  { name: "Mitral Valve Prolapse",
+    symptoms: ["palpitations", "chest pain", "fatigue", "dizziness"],
+    prevention: ["No known prevention", "Regular monitoring", "Antibiotic prophylaxis if needed", "Healthy lifestyle"]
+  },
+  { name: "Molluscum Contagiosum",
+    symptoms: ["small bumps", "umbilicated center", "itching", "possible spread"],
+    prevention: ["Good hygiene", "Avoid sharing personal items", "Don't scratch", "Cover lesions"]
+  },
+  { name: "Mononucleosis",
+    symptoms: ["fatigue", "sore throat", "fever", "swollen lymph nodes"],
+    prevention: ["Avoid sharing utensils", "Practice good hygiene", "Avoid kissing infected individuals", "Rest and hydrate"]
+  },
+  { name: "Motion Sickness",
+    symptoms: ["nausea", "vomiting", "dizziness", "sweating"],
+    prevention: ["Focus on horizon", "Fresh air", "Avoid reading", "Medication if needed"]
+  },
+  { name: "Multiple Myeloma",
+    symptoms: ["bone pain", "fatigue", "frequent infections", "weight loss"],
+    prevention: ["No known prevention", "Regular checkups", "Avoid radiation", "Healthy lifestyle"]
+  },
+  { name: "Multiple Sclerosis",
+    symptoms: ["numbness", "weakness", "vision problems", "balance issues"],
+    prevention: ["Vitamin D supplementation", "Don't smoke", "Healthy diet", "Stress management"]
+  },
+  { name: "Mumps",
+    symptoms: ["swollen salivary glands", "fever", "headache", "muscle aches"],
+    prevention: ["Vaccination", "Avoid sharing utensils", "Practice good hygiene", "Isolate if infected"]
+  },
+  { name: "Muscular Dystrophy",
+    symptoms: ["muscle weakness", "progressive disability", "falls", "difficulty walking"],
+    prevention: ["Genetic counseling", "Physical therapy", "Assistive devices", "Respiratory care"]
+  },
+  { name: "Myasthenia Gravis",
+    symptoms: ["muscle weakness", "drooping eyelids", "double vision", "difficulty speaking"],
+    prevention: ["Medication adherence", "Energy conservation", "Avoid triggers", "Treat infections promptly"]
+  },
+  { name: "Mycoplasma Infection",
+    symptoms: ["cough", "fever", "sore throat", "headache"],
+    prevention: ["Good hygiene", "Avoid close contact", "Cover coughs", "Treat promptly"]
+  },
+  { name: "Myelodysplastic Syndrome",
+    symptoms: ["fatigue", "shortness of breath", "pale skin", "frequent infections"],
+    prevention: ["Avoid benzene", "Limit radiation", "No smoking", "Healthy lifestyle"]
+  },
+  { name: "Myocardial Infarction",
+    symptoms: ["chest pain", "shortness of breath", "nausea", "cold sweat"],
+    prevention: ["Healthy lifestyle", "Control blood pressure", "Manage cholesterol", "Don't smoke"]
+  },
+  { name: "Narcolepsy",
+    symptoms: ["excessive daytime sleepiness", "cataplexy", "sleep paralysis", "hallucinations"],
+    prevention: ["Good sleep hygiene", "Scheduled naps", "Medication management", "Safety precautions"]
+  },
+  { name: "Necrotizing Fasciitis",
+    symptoms: ["severe pain", "redness", "swelling", "fever"],
+    prevention: ["Good hygiene", "Wound care", "Prompt treatment", "Avoid contaminated water"]
+  },
+  { name: "Neuralgia",
+    symptoms: ["burning pain", "sharp pain", "tingling", "numbness"],
+    prevention: ["Manage underlying conditions", "Good blood sugar control", "Healthy lifestyle", "Medication adherence"]
+  },
+  { name: "Neurofibromatosis",
+    symptoms: ["cafe-au-lait spots", "neurofibromas", "learning problems", "bone abnormalities"],
+    prevention: ["Genetic counseling", "Regular monitoring", "Early intervention", "Surgical removal of problematic tumors"]
+  },
+  { name: "Nocardiosis",
+    symptoms: ["cough", "fever", "chest pain", "skin lesions"],
+    prevention: ["Avoid soil exposure if immunocompromised", "Protective equipment", "Good hygiene", "Prompt treatment"]
+  },
+  { name: "Non-Hodgkin Lymphoma",
+    symptoms: ["swollen lymph nodes", "fever", "night sweats", "weight loss"],
+    prevention: ["Avoid HIV infection", "Reduce pesticide exposure", "Maintain healthy immune system", "Avoid unnecessary radiation"]
+  },
+  { name: "Norovirus",
+    symptoms: ["diarrhea", "vomiting", "nausea", "stomach pain"],
+    prevention: ["Good hygiene", "Disinfect surfaces", "Avoid preparing food for others when sick", "Wash fruits and vegetables"]
+  },
+  { name: "Obesity",
+    symptoms: ["excess body fat", "breathlessness", "joint pain", "fatigue"],
+    prevention: ["Healthy diet", "Regular exercise", "Portion control", "Behavior modification"]
+  },
+  { name: "Obsessive-Compulsive Disorder",
+    symptoms: ["unwanted thoughts", "repetitive behaviors", "fear of contamination", "need for order"],
+    prevention: ["Early intervention", "Stress management", "Therapy", "Medication if needed"]
+  },
+  { name: "Obstructive Sleep Apnea",
+    symptoms: ["loud snoring", "gasping during sleep", "daytime sleepiness", "morning headache"],
+    prevention: ["Maintain healthy weight", "Avoid alcohol", "Sleep on side", "Treat nasal congestion"]
+  },
+  { name: "Osteoarthritis", 
+    symptoms: ["joint pain", "stiffness", "tenderness", "loss of flexibility"],
+    prevention: ["Maintain healthy weight", "Exercise regularly", "Protect joints", "Good posture"]
+  },
+  { name: "Osteogenesis Imperfecta",
+    symptoms: ["frequent fractures", "bone deformities", "hearing loss", "short stature"],
+    prevention: ["Genetic counseling", "Avoid high-impact activities", "Calcium supplementation", "Physical therapy"]
+  },
+  { name: "Osteomyelitis",
+    symptoms: ["bone pain", "fever", "swelling", "redness"],
+    prevention: ["Good hygiene", "Prompt treatment of infections", "Proper wound care", "Manage diabetes"]
+  },
+  { name: "Osteopenia",
+    symptoms: ["usually none", "sometimes bone pain", "fractures"],
+    prevention: ["Adequate calcium", "Vitamin D", "Weight-bearing exercise", "Healthy lifestyle"]
+  },
+  { name: "Osteoporosis",
+    symptoms: ["back pain", "loss of height", "stooped posture", "bone fractures"],
+    prevention: ["Adequate calcium", "Vitamin D", "Weight-bearing exercise", "Don't smoke"]
+  },
+  { name: "Ovarian Cancer",
+    symptoms: ["abdominal bloating", "pelvic pain", "difficulty eating", "urinary symptoms"],
+    prevention: ["Oral contraceptives", "Pregnancy and breastfeeding", "Healthy weight", "Genetic counseling if family history"]
+  },
+  { name: "Paget's Disease of Bone",
+    symptoms: ["bone pain", "deformities", "hearing loss", "fractures"],
+    prevention: ["No known prevention", "Early treatment", "Calcium supplementation", "Regular monitoring"]
+  },
+  { name: "Pancreatic Cancer",
+    symptoms: ["abdominal pain", "jaundice", "weight loss", "loss of appetite"],
+    prevention: ["Don't smoke", "Maintain healthy weight", "Limit alcohol", "Healthy diet"]
+  },
+  { name: "Pancreatitis",
+    symptoms: ["abdominal pain", "nausea", "vomiting", "fever"],
+    prevention: ["Limit alcohol", "Don't smoke", "Treat gallstones", "Healthy diet"]
+  },
+  { name: "Panic Disorder",
+    symptoms: ["panic attacks", "heart palpitations", "sweating", "trembling"],
+    prevention: ["Stress management", "Regular exercise", "Avoid stimulants", "Therapy"]
+  },
+  { name: "Parkinson's Disease",
+    symptoms: ["tremors", "stiffness", "slow movement", "balance problems"],
+    prevention: ["Exercise regularly", "Healthy diet", "Avoid toxins", "Regular checkups"]
+  },
+  { name: "Paroxysmal Nocturnal Hemoglobinuria",
+    symptoms: ["dark urine", "anemia", "blood clots", "shortness of breath"],
+    prevention: ["No known prevention", "Early detection", "Anticoagulation if needed", "Bone marrow transplantation"]
+  },
+  { name: "PCOS",
+    symptoms: ["irregular periods", "excess hair", "acne", "weight gain"],
+    prevention: ["Maintain healthy weight", "Balanced diet", "Regular exercise", "Stress management"]
+  },
+  { name: "Pelvic Inflammatory Disease",
+    symptoms: ["pelvic pain", "fever", "unusual discharge", "pain during sex"],
+    prevention: ["Safe sex", "Regular testing", "Treat infections promptly", "Limit partners"]
+  },
+  { name: "Peptic Ulcer",
+    symptoms: ["abdominal pain", "bloating", "heartburn", "nausea"],
+    prevention: ["Avoid NSAIDs", "Don't smoke", "Limit alcohol", "Manage stress"]
+  },
+  { name: "Pericarditis",
+    symptoms: ["sharp chest pain", "fever", "weakness", "cough"],
+    prevention: ["Treat infections promptly", "Manage autoimmune conditions", "Avoid radiation exposure"]
+  },
+  { name: "Periodontal Disease",
+    symptoms: ["bleeding gums", "bad breath", "loose teeth", "gum recession"],
+    prevention: ["Regular brushing", "Flossing", "Dental checkups", "Don't smoke"]
+  },
+  { name: "Peripheral Artery Disease",
+    symptoms: ["leg pain", "numbness", "sores", "color changes"],
+    prevention: ["Don't smoke", "Control blood sugar", "Manage cholesterol", "Exercise"]
+  },
+  { name: "Peritonitis",
+    symptoms: ["abdominal pain", "bloating", "fever", "nausea"],
+    prevention: ["Prompt treatment of conditions", "Proper technique for peritoneal dialysis", "Antibiotic prophylaxis"]
+  },
+  { name: "Pertussis",
+    symptoms: ["severe coughing", "whooping sound", "vomiting", "exhaustion"],
+    prevention: ["Vaccination", "Avoid contact with infected individuals", "Practice good hygiene", "Cover mouth when coughing"]
+  },
+  { name: "Pharyngitis",
+    symptoms: ["sore throat", "difficulty swallowing", "redness", "swollen glands"],
+    prevention: ["Good hygiene", "Avoid sick contacts", "Don't share", "Strengthen immunity"]
+  },
+  { name: "Phenylketonuria",
+    symptoms: ["developmental delay", "seizures", "behavioral issues", "musty odor"],
+    prevention: ["Newborn screening", "Strict diet", "Regular monitoring", "Genetic counseling"]
+  },
+  { name: "Pheochromocytoma",
+    symptoms: ["high blood pressure", "headache", "sweating", "rapid heartbeat"],
+    prevention: ["No known prevention", "Genetic counseling if family history", "Surgical removal", "Regular monitoring"]
+  },
+  { name: "Piles",
+    symptoms: ["rectal bleeding", "itching", "pain", "swelling"],
+    prevention: ["High-fiber diet", "Stay hydrated", "Exercise", "Avoid straining"]
+  },
+  { name: "Pink Eye",
+    symptoms: ["redness", "itching", "discharge", "tearing"],
+    prevention: ["Good hygiene", "Avoid rubbing", "Don't share", "Allergen avoidance"]
+  },
+  { name: "Pinworm Infection",
+    symptoms: ["anal itching", "restless sleep", "vaginal itching", "irritability"],
+    prevention: ["Good hygiene", "Wash hands frequently", "Keep fingernails short", "Wash bedding and clothing"]
+  },
+  { name: "Pituitary Tumors",
+    symptoms: ["headaches", "vision problems", "hormonal changes", "fatigue"],
+    prevention: ["No known prevention", "Regular checkups", "Early treatment", "Hormone replacement if needed"]
+  },
+  { name: "Placenta Previa",
+    symptoms: ["painless bleeding", "contractions", "baby in breech position"],
+    prevention: ["No known prevention", "Avoid uterine manipulation", "Cesarean delivery", "Close monitoring"]
+  },
+  { name: "Plague",
+    symptoms: ["fever", "headache", "chills", "swollen lymph nodes"],
+    prevention: ["Avoid rodent-infested areas", "Use insect repellent", "Control flea populations", "Seek prompt treatment"]
+  },
+  { name: "Pleurisy",
+    symptoms: ["sharp chest pain", "shortness of breath", "cough", "fever"],
+    prevention: ["Treat infections promptly", "Manage autoimmune conditions", "Avoid injuries", "Don't smoke"]
+  },
+  { name: "Pneumonia",
+    symptoms: ["cough", "fever", "chest pain", "shortness of breath"],
+    prevention: ["Vaccination", "Good hygiene", "Don't smoke", "Healthy lifestyle"]
+  },
+  { name: "Pneumothorax",
+    symptoms: ["sudden chest pain", "shortness of breath", "rapid heartbeat", "cough"],
+    prevention: ["Don't smoke", "Avoid high-pressure activities", "Treat lung diseases", "Be cautious with procedures"]
+  },
+  { name: "Polio",
+    symptoms: ["fever", "sore throat", "fatigue", "paralysis"],
+    prevention: ["Vaccination", "Good hygiene", "Safe water", "Proper sanitation"]
+  },
+  { name: "Polyarteritis Nodosa",
+    symptoms: ["fever", "fatigue", "weight loss", "muscle aches"],
+    prevention: ["Treat hepatitis", "Immunosuppressive therapy", "Regular monitoring", "Healthy lifestyle"]
+  },
+  { name: "Polycystic Kidney Disease",
+    symptoms: ["high blood pressure", "back pain", "headaches", "blood in urine"],
+    prevention: ["Genetic counseling", "Control blood pressure", "Healthy lifestyle", "Regular monitoring"]
+  },
+  { name: "Polycystic Ovary Syndrome",
+    symptoms: ["irregular periods", "weight gain", "acne", "excess hair growth"],
+    prevention: ["Maintain healthy weight", "Exercise regularly", "Eat balanced diet", "Regular checkups"]
+  },
+  { name: "Polymyalgia Rheumatica",
+    symptoms: ["muscle pain", "stiffness", "fatigue", "limited movement"],
+    prevention: ["No known prevention", "Early treatment", "Corticosteroids", "Regular exercise"]
+  },
+  { name: "Polymyositis",
+    symptoms: ["muscle weakness", "pain", "fatigue", "difficulty swallowing"],
+    prevention: ["No known prevention", "Early treatment", "Physical therapy", "Medication adherence"]
+  },
+  { name: "Postpartum Depression",
+    symptoms: ["sadness", "anxiety", "fatigue", "difficulty bonding"],
+    prevention: ["Social support", "Rest", "Realistic expectations", "Professional help if needed"]
+  },
+  { name: "Post-traumatic Stress Disorder",
+    symptoms: ["flashbacks", "nightmares", "avoidance", "hypervigilance"],
+    prevention: ["Early intervention", "Social support", "Therapy", "Stress management"]
+  },
+  { name: "Pre-eclampsia",
+    symptoms: ["high blood pressure", "protein in urine", "swelling", "headaches"],
+    prevention: ["Regular prenatal care", "Low-dose aspirin if high risk", "Healthy lifestyle", "Monitor blood pressure"]
+  },
+  { name: "Premenstrual Syndrome",
+    symptoms: ["mood swings", "bloating", "headaches", "food cravings"],
+    prevention: ["Regular exercise", "Balanced diet", "Stress management", "Adequate sleep"]
+  },
+  { name: "Primary Biliary Cholangitis",
+    symptoms: ["fatigue", "itching", "jaundice", "abdominal pain"],
+    prevention: ["No known prevention", "Ursodeoxycholic acid", "Symptom management", "Liver transplantation if advanced"]
+  },
+  { name: "Progeria",
+    symptoms: ["growth failure", "aged appearance", "hair loss", "joint stiffness"],
+    prevention: ["Genetic counseling", "Symptomatic treatment", "Supportive care", "Early intervention"]
+  },
+  { name: "Prostate Cancer",
+    symptoms: ["difficulty urinating", "blood in urine", "bone pain", "erectile dysfunction"],
+    prevention: ["Healthy diet", "Maintain healthy weight", "Exercise regularly", "Discuss screening with doctor"]
+  },
+  { name: "Psoriasis",
+    symptoms: ["red patches", "silvery scales", "itching", "dry skin"],
+    prevention: ["Moisturize", "Avoid triggers", "Stress management", "Medication adherence"]
+  },
+  { name: "Psychosis",
+    symptoms: ["hallucinations", "delusions", "disorganized thinking", "lack of insight"],
+    prevention: ["Stress management", "Avoid drugs", "Early intervention", "Medication adherence"]
+  },
+  { name: "Pulmonary Edema",
+    symptoms: ["extreme shortness of breath", "anxiety", "cough", "sweating"],
+    prevention: ["Manage heart conditions", "Avoid fluid overload", "Medication adherence", "Regular monitoring"]
+  },
+  { name: "Pulmonary Embolism",
+    symptoms: ["shortness of breath", "chest pain", "cough", "rapid heartbeat"],
+    prevention: ["Prevent blood clots", "Move after surgery", "Stay hydrated", "Compression stockings"]
+  },
+  { name: "Pulmonary Fibrosis",
+    symptoms: ["shortness of breath", "dry cough", "fatigue", "weight loss"],
+    prevention: ["Avoid pollutants", "Don't smoke", "Use protective equipment", "Treat GERD"]
+  },
+  { name: "Pulmonary Hypertension",
+    symptoms: ["shortness of breath", "fatigue", "chest pain", "racing heartbeat"],
+    prevention: ["Treat underlying conditions", "Avoid appetite suppressants", "Healthy lifestyle", "Regular monitoring"]
+  },
+  { name: "Rabies",
+    symptoms: ["fever", "headache", "anxiety", "confusion"],
+    prevention: ["Vaccinate pets", "Avoid contact with wild animals", "Seek medical care after animal bites", "Post-exposure prophylaxis"]
+  },
+  { name: "Raynaud's Phenomenon", 
+    symptoms: ["cold fingers/toes", "color changes", "numbness", "tingling"],
+    prevention: ["Keep warm", "Manage stress", "Avoid caffeine", "Don't smoke"]
+  },
+  { name: "Rectal Prolapse",
+    symptoms: ["protrusion from anus", "leakage", "bleeding", "discomfort"],
+    prevention: ["Avoid straining", "Treat constipation", "Pelvic floor exercises", "Maintain healthy weight"]
+  },
+  { name: "Restless Legs Syndrome",
+    symptoms: ["urge to move legs", "uncomfortable sensations", "worsening at night", "sleep disruption"],
+    prevention: ["Regular exercise", "Limit caffeine", "Good sleep hygiene", "Iron supplementation if deficient"]
+  },
+  { name: "Rheumatic Fever",
+    symptoms: ["fever", "joint pain", "chest pain", "heart palpitations"],
+    prevention: ["Treat strep throat promptly", "Vaccination", "Practice good hygiene", "Regular checkups"]
+  },
+  { name: "Rheumatoid Arthritis",
+    symptoms: ["joint pain", "swelling", "stiffness", "fatigue"],
+    prevention: ["Don't smoke", "Maintain healthy weight", "Regular exercise", "Early treatment"]
+  },
+  { name: "Ricketts",
+    symptoms: ["fever", "headache", "rash", "muscle pain"],
+    prevention: ["Tick prevention", "Protective clothing", "Check for ticks", "Remove ticks promptly"]
+  },
+  { name: "Ringworm",
+    symptoms: ["itchy, red, scaly patches", "hair loss", "blisters", "discolored nails"],
+    prevention: ["Keep skin clean and dry", "Avoid sharing personal items", "Wear breathable clothing", "Treat pets if infected"]
+  },
+  { name: "Rosacea",
+    symptoms: ["facial redness", "visible blood vessels", "bumps", "eye irritation"],
+    prevention: ["Sun protection", "Avoid triggers", "Gentle skincare", "Stress management"]
+  },
+  { name: "Rotator Cuff Injury",
+    symptoms: ["shoulder pain", "weakness", "difficulty lifting", "night pain"],
+    prevention: ["Proper technique", "Strength training", "Avoid overuse", "Gradual progression"]
+  },
+  { name: "Rubella",
+    symptoms: ["mild fever", "rash", "swollen lymph nodes", "red eyes"],
+    prevention: ["Vaccination", "Avoid contact with infected individuals", "Practice good hygiene", "Isolate if infected"]
+  },
+  { name: "Salmonella",
+    symptoms: ["diarrhea", "fever", "abdominal cramps", "vomiting"],
+    prevention: ["Cook food thoroughly", "Practice good hygiene", "Avoid raw eggs", "Wash hands after handling pets"]
+  },
+  { name: "Sarcoidosis",
+    symptoms: ["fatigue", "swollen lymph nodes", "weight loss", "joint pain"],
+    prevention: ["Regular checkups", "Healthy lifestyle", "Avoid infections", "Manage stress"]
+  },
+  { name: "Scabies",
+    symptoms: ["intense itching", "rash", "sores", "thick crusts"],
+    prevention: ["Avoid skin-to-skin contact with infected individuals", "Wash clothing and bedding", "Treat all household members", "Avoid sharing personal items"]
+  },
+  { name: "Scarlet Fever",
+    symptoms: ["red rash", "sore throat", "fever", "red tongue"],
+    prevention: ["Practice good hygiene", "Avoid contact with infected individuals", "Complete antibiotic course", "Disinfect surfaces"]
+  },
+  { name: "Schizophrenia",
+    symptoms: ["hallucinations", "delusions", "disorganized thinking", "lack of motivation"],
+    prevention: ["Genetic counseling", "Avoid drugs", "Stress management", "Early intervention"]
+  },
+  { name: "Sciatica",
+    symptoms: ["pain radiating down leg", "numbness", "tingling", "weakness"],
+    prevention: ["Good posture", "Regular exercise", "Proper lifting techniques", "Maintain healthy weight"]
+  },
+  { name: "Scleroderma",
+    symptoms: ["skin thickening", "Raynaud's", "joint pain", "digestive issues"],
+    prevention: ["Avoid smoking", "Protect from cold", "Manage reflux", "Skin care"]
+  },
+  { name: "Scoliosis",
+    symptoms: ["uneven shoulders", "uneven waist", "one hip higher", "back pain"],
+    prevention: ["Early detection", "Physical therapy", "Bracing if needed", "Exercise"]
+  },
+  { name: "Seasonal Affective Disorder",
+    symptoms: ["depression", "fatigue", "weight gain", "social withdrawal"],
+    prevention: ["Light therapy", "Regular exercise", "Vitamin D", "Stress management"]
+  },
+  { name: "Seborrheic Dermatitis",
+    symptoms: ["scaly patches", "red skin", "dandruff", "itching"],
+    prevention: ["Regular washing", "Medicated shampoos", "Stress management", "Avoid triggers"]
+  },
+  { name: "Seizures",
+    symptoms: ["uncontrollable movements", "loss of consciousness", "staring spells", "confusion"],
+    prevention: ["Take prescribed medications", "Get adequate sleep", "Avoid triggers", "Manage stress"]
+  },
+  { name: "Sepsis",
+    symptoms: ["fever", "rapid heartbeat", "rapid breathing", "confusion"],
+    prevention: ["Vaccinations", "Good hygiene", "Proper wound care", "Prompt treatment of infections"]
+  },
+  { name: "Shingles",
+    symptoms: ["painful rash", "burning sensation", "sensitivity to touch", "fluid-filled blisters"],
+    prevention: ["Vaccination", "Healthy immune system", "Avoid contact with susceptible individuals", "Manage stress"]
+  },
+  { name: "Shock",
+    symptoms: ["cold clammy skin", "rapid pulse", "rapid breathing", "weakness"],
+    prevention: ["Treat underlying causes", "Prompt medical care", "Allergy management", "Heart health"]
+  },
+  { name: "Sickle Cell Anemia",
+    symptoms: ["pain episodes", "fatigue", "swelling in hands and feet", "frequent infections"],
+    prevention: ["Genetic counseling", "Stay hydrated", "Avoid extreme temperatures", "Vaccinations"]
+  },
+  { name: "Silicosis",
+    symptoms: ["cough", "shortness of breath", "fatigue", "weight loss"],
+    prevention: ["Use protective equipment", "Dust control", "Regular health screenings", "Avoid smoking"]
+  },
+  { name: "Sinusitis",
+    symptoms: ["facial pain", "nasal congestion", "thick discharge", "reduced smell"],
+    prevention: ["Treat allergies", "Avoid irritants", "Humidify", "Good hygiene"]
+  },
+  { name: "Sjögren's Syndrome",
+    symptoms: ["dry eyes", "dry mouth", "fatigue", "joint pain"],
+    prevention: ["Regular eye care", "Oral hygiene", "Stay hydrated", "Manage symptoms"]
+  },
+  { name: "Skin Cancer",
+    symptoms: ["changing mole", "new growth", "sore that doesn't heal", "bleeding"],
+    prevention: ["Sun protection", "Avoid tanning beds", "Regular skin checks", "Early treatment"]
+  },
+  { name: "Sleep Apnea",
+    symptoms: ["loud snoring", "gasping during sleep", "daytime sleepiness", "morning headache"],
+    prevention: ["Maintain healthy weight", "Avoid alcohol", "Sleep on side", "Treat nasal congestion"]
+  },
+  { name: "Smallpox",
+    symptoms: ["fever", "body aches", "rash", "blisters"],
+    prevention: ["Vaccination", "Isolation of cases", "Contact tracing", "Public health measures"]
+  },
+  { name: "Social Anxiety Disorder",
+    symptoms: ["fear of social situations", "blushing", "trembling", "avoidance"],
+    prevention: ["Early intervention", "Cognitive behavioral therapy", "Gradual exposure", "Stress management"]
+  },
+  { name: "Somatic Symptom Disorder", 
+    symptoms: ["excessive worry about symptoms", "frequent doctor visits", "high anxiety", "disruption of daily life"],
+    prevention: ["Early intervention", "Cognitive behavioral therapy", "Stress management", "Regular checkups with one doctor"]
+  },
+  { name: "Spina Bifida",
+    symptoms: ["physical disabilities", "bladder problems", "bowel problems", "learning difficulties"],
+    prevention: ["Folic acid supplementation", "Healthy pregnancy", "Avoid certain medications", "Proper prenatal care"]
+  },
+  { name: "Spinal Stenosis",
+    symptoms: ["back pain", "numbness", "weakness", "difficulty walking"],
+    prevention: ["Maintain healthy weight", "Good posture", "Regular exercise", "Proper body mechanics"]
+  },
+  { name: "Squamous Cell Carcinoma",
+    symptoms: ["firm red nodule", "flat sore with scaly crust", "new sore on old scar", "wart-like growth"],
+    prevention: ["Sun protection", "Avoid peak sun hours", "Wear protective clothing", "Check skin regularly"]
+  },
+  { name: "Staph Infection",
+    symptoms: ["redness", "swelling", "pain", "pus"],
+    prevention: ["Good hygiene", "Keep wounds covered", "Avoid sharing personal items", "Use antibiotics appropriately"]
+  },
+  { name: "Stomach Cancer",
+    symptoms: ["poor appetite", "weight loss", "abdominal pain", "vague discomfort"],
+    prevention: ["Treat H. pylori", "Healthy diet", "Limit smoked foods", "Don't smoke"]
+  },
+  { name: "Strep Throat",
+    symptoms: ["sore throat", "painful swallowing", "fever", "swollen tonsils"],
+    prevention: ["Good hygiene", "Avoid sharing utensils", "Cover mouth when coughing", "Complete antibiotic course"]
+  },
+  { name: "Stroke",
+    symptoms: ["face drooping", "arm weakness", "speech difficulty", "vision problems"],
+    prevention: ["Control blood pressure", "Don't smoke", "Healthy diet", "Exercise"]
+  },
+  { name: "Stye",
+    symptoms: ["red bump", "pain", "swelling", "crusting"],
+    prevention: ["Good hygiene", "Avoid eye rubbing", "Remove makeup", "Clean contacts"]
+  },
+  { name: "Subarachnoid Hemorrhage",
+    symptoms: ["sudden severe headache", "nausea", "vision changes", "loss of consciousness"],
+    prevention: ["Control blood pressure", "Don't smoke", "Manage aneurysms", "Avoid stimulants"]
+  },
+  { name: "Syphilis",
+    symptoms: ["chancre", "rash", "fever", "swollen lymph nodes"],
+    prevention: ["Safe sex", "Limit partners", "Regular testing", "Partner notification"]
+  },
+  { name: "Systemic Lupus Erythematosus",
+    symptoms: ["butterfly rash", "joint pain", "fatigue", "fever"],
+    prevention: ["Sun protection", "Stress management", "Regular checkups", "Medication adherence"]
+  },
+  { name: "Taeniasis",
+    symptoms: ["abdominal discomfort", "weight loss", "digestive issues", "visible segments in stool"],
+    prevention: ["Cook meat thoroughly", "Good hygiene", "Proper sanitation", "Treat infected individuals"]
+  },
+  { name: "Tay-Sachs Disease",
+    symptoms: ["loss of skills", "seizures", "vision loss", "hearing loss"],
+    prevention: ["Genetic counseling", "Carrier screening", "Prenatal testing", "Supportive care"]
+  },
+  { name: "Temporomandibular Joint Disorder",
+    symptoms: ["jaw pain", "clicking", "headaches", "difficulty chewing"],
+    prevention: ["Avoid chewing gum", "Stress management", "Good posture", "Mouth guard if needed"]
+  },
+  { name: "Pharyngitis",
+    symptoms: ["sore throat", "difficulty swallowing", "redness", "swollen glands"],
+    prevention: ["Good hygiene", "Avoid sick contacts", "Don't share", "Strengthen immunity"]
+  },
+  { name: "Sleep Apnea",
+    symptoms: ["loud snoring", "gasping", "daytime sleepiness", "morning headache"],
+    prevention: ["Maintain healthy weight", "Avoid alcohol", "Sleep on side", "Treat nasal congestion"]
+  },
+  { name: "Deviated Septum",
+    symptoms: ["nasal congestion", "difficulty breathing", "nosebleeds", "facial pain"],
+    prevention: ["Protect nose", "Avoid trauma", "Prompt treatment", "Surgery if needed"]
+  },
+  { name: "Progeria",
+    symptoms: ["growth failure", "aged appearance", "hair loss", "joint stiffness"],
+    prevention: ["Genetic counseling", "Symptomatic treatment", "Supportive care", "Early intervention"]
+  },
+  { name: "Creutzfeldt-Jakob Disease",
+    symptoms: ["dementia", "muscle stiffness", "twitching", "difficulty walking"],
+    prevention: ["Safe medical practices", "Avoid contaminated tissue", "Proper sterilization", "No donor screening"]
+  },
+  { name: "Fatal Familial Insomnia",
+    symptoms: ["insomnia", "weight loss", "hallucinations", "dementia"],
+    prevention: ["Genetic counseling", "Symptomatic treatment", "Supportive care", "Palliative care"]
+  },
+  { name: "Kuru",
+    symptoms: ["tremors", "loss of coordination", "difficulty walking", "emotional instability"],
+    prevention: ["Avoid cannibalism", "Safe practices", "Education", "Cultural changes"]
+  },
+  { name: "Proteus Syndrome",
+    symptoms: ["overgrowth", "skin lesions", "tumors", "skeletal abnormalities"],
+    prevention: ["Genetic counseling", "Symptomatic treatment", "Regular monitoring", "Surgical management"]
+  },
+  { name: "Harlequin Ichthyosis",
+    symptoms: ["thick plates", "red skin", "ectropion", "eclabium"],
+    prevention: ["Genetic counseling", "Prenatal testing", "Specialized care", "Moisturization"]
+  },
+  { name: "Xeroderma Pigmentosum",
+    symptoms: ["severe sunburn", "freckling", "skin cancers", "eye problems"],
+    prevention: ["Absolute sun protection", "UV avoidance", "Regular screening", "Early treatment"]
+  },
+  { name: "Rett Syndrome",
+    symptoms: ["loss of skills", "hand wringing", "slowed growth", "breathing problems"],
+    prevention: ["Genetic counseling", "Supportive care", "Therapy", "Symptomatic treatment"]
+  },
+  { name: "Prader-Willi Syndrome",
+    symptoms: ["poor feeding", "slow growth", "overeating", "obesity"],
+    prevention: ["Genetic counseling", "Supportive care", "Therapy", "Symptomatic treatment"]
+  },
+  { name: "Fibromyalgia",
+    symptoms: ["widespread pain", "fatigue", "sleep problems", "memory issues"],
+    prevention: ["Manage stress", "Exercise regularly", "Get adequate sleep", "Maintain healthy diet"]
+  },
+  { name: "Huntington'S Disease",
+    symptoms: ["movement disorders", "cognitive decline", "mood changes", "difficulty swallowing"],
+    prevention: ["Genetic counseling", "Regular medical care", "Maintain healthy lifestyle", "Monitor symptoms"]
+  },
+  { name: "Cystic Fibrosis",
+    symptoms: ["persistent cough", "lung infections", "difficulty breathing", "poor growth"],
+    prevention: ["Follow medical treatment", "Avoid infections", "Maintain nutrition", "Regular checkups"]
+  },
+  { name: "Glaucoma", 
+    symptoms: ["vision loss", "eye pain", "blurred vision", "halos around lights"],
+    prevention: ["Regular eye exams", "Use prescribed eye drops", "Avoid smoking", "Maintain healthy diet"]
+  },
+  { name: "Malaria",
+    symptoms: ["fever", "chills", "headache", "nausea", "muscle pain"],
+    prevention: ["Use mosquito nets", "Apply insect repellent", "Take antimalarial drugs", "Eliminate standing water"]
+  },
+  { name: "Hepatitis B",
+    symptoms: ["jaundice", "fatigue", "abdominal pain", "nausea", "dark urine"],
+    prevention: ["Get vaccinated", "Avoid sharing needles", "Practice safe sex", "Screen blood donations"]
+  },
+  { name: "Psoriasis",
+    symptoms: ["red patches of skin", "silvery scales", "itching", "dry skin", "nail pits"],
+    prevention: ["Moisturize regularly", "Avoid triggers like stress", "Use prescribed topical treatments", "Avoid alcohol"]
+  },
+  { name: "Vitiligo", 
+    symptoms: ["white patches on skin", "premature graying", "loss of skin color", "itching"],
+    prevention: ["Use sunscreen", "Avoid skin trauma", "Manage stress", "Consult dermatologist"]
+  },
+  { name: "Coronary Artery Disease",
+    symptoms: ["chest pain", "shortness of breath", "fatigue", "heart palpitations"],
+    prevention: ["Eat heart-healthy diet", "Exercise regularly", "Avoid smoking", "Control cholesterol"]
+  },
+  { name: "Chronic Obstructive Pulmonary Disease",
+    symptoms: ["chronic cough", "shortness of breath", "wheezing", "chest tightness"],
+    prevention: ["Avoid smoking", "Reduce exposure to pollutants", "Use respiratory protection", "Get vaccinated"]
+  },
+  { name: "Gastroesophageal Reflux Disease",
+    symptoms: ["heartburn", "regurgitation", "chest pain", "difficulty swallowing"],
+    prevention: ["Avoid trigger foods", "Maintain healthy weight", "Eat smaller meals", "Avoid lying down after eating"]
+  },
+  { name: "Migraine",
+    symptoms: ["severe headache", "nausea", "sensitivity to light", "visual disturbances"],
+    prevention: ["Identify and avoid triggers", "Maintain regular sleep", "Stay hydrated", "Manage stress"]
+  },
+  { name: "Celiac Disease",
+    symptoms: ["abdominal pain", "diarrhea", "bloating", "fatigue", "weight loss"],
+    prevention: ["Follow gluten-free diet", "Read food labels carefully", "Consult dietitian", "Avoid cross-contamination"]
+  },
+  { name: "Lyme Disease",
+    symptoms: ["fever", "fatigue", "bullseye rash", "joint pain", "headache"],
+    prevention: ["Use insect repellent", "Wear protective clothing", "Check for ticks after outdoor activities", "Remove ticks promptly"]
+  },
+  { name: "Multiple Sclerosis",
+    symptoms: ["numbness", "fatigue", "vision problems", "muscle weakness", "balance issues"],
+    prevention: ["Maintain healthy lifestyle", "Avoid smoking", "Get adequate vitamin D", "Manage stress"]
+  },
+  { name: "Pneumonia",
+    symptoms: ["cough", "fever", "chest pain", "shortness of breath", "fatigue"],
+    prevention: ["Get vaccinated", "Wash hands frequently", "Avoid smoking", "Maintain strong immune system"]
+  },
+  { name: "Osteoporosis",
+    symptoms: ["back pain", "fractures", "loss of height", "stooped posture"],
+    prevention: ["Consume calcium-rich foods", "Exercise regularly", "Avoid smoking", "Limit alcohol"]
+  },
+  { name: "Marfan Syndrome",
+    symptoms: ["long limbs", "heart murmurs", "vision problems", "joint hypermobility"],
+    prevention: ["Regular medical checkups", "Avoid high-impact sports", "Monitor heart health", "Genetic counseling"]
+  },
+  { name: "Dengue",
+    symptoms: ["high fever", "severe headache", "pain behind eyes", "joint pain", "rash"],
+    prevention: ["Use mosquito repellent", "Wear long sleeves", "Eliminate standing water", "Use mosquito nets"]
+  },
+  { name: "Parkinson’s Disease",
+    symptoms: ["tremors", "stiffness", "slow movement", "balance problems"],
+    prevention: ["Exercise regularly", "Maintain healthy diet", "Avoid toxins", "Regular checkups"]
+  },
+  { name: "Alzheimer’s Disease",
+    symptoms: ["memory loss", "confusion", "difficulty speaking", "mood changes"],
+    prevention: ["Engage in mental exercises", "Maintain healthy diet", "Exercise regularly", "Social engagement"]
+  },
+  { name: "Sickle Cell Anemia",
+    symptoms: ["pain episodes", "fatigue", "swelling in hands and feet", "frequent infections"],
+    prevention: ["Stay hydrated", "Avoid extreme temperatures", "Get vaccinated", "Regular medical care"]
+  },
+  { name: "Lupus",
+    symptoms: ["joint pain", "rash", "fatigue", "fever", "hair loss"],
+    prevention: ["Avoid sun exposure", "Manage stress", "Get adequate rest", "Follow medical advice"]
+  },
+  { name: "Chronic Kidney Disease",
+    symptoms: ["fatigue", "swelling in legs", "high blood pressure", "poor appetite"],
+    prevention: ["Control blood sugar", "Manage blood pressure", "Eat kidney-friendly diet", "Stay hydrated"]
+  },
+  { name: "Hepatitis C",
+    symptoms: ["fatigue", "jaundice", "abdominal pain", "loss of appetite", "joint pain"],
+    prevention: ["Avoid sharing needles", "Screen blood products", "Practice safe sex", "Regular testing"]
+  },
+  { name: "Cholera",
+    symptoms: ["severe diarrhea", "vomiting", "dehydration", "muscle cramps"],
+    prevention: ["Drink clean water", "Practice good sanitation", "Get vaccinated", "Wash hands frequently"]
+  },
+  { name: "Eczema",
+    symptoms: ["itchy skin", "red patches", "dry skin", "rashes"],
+    prevention: ["Moisturize regularly", "Avoid irritants", "Use mild soaps", "Manage stress"]
+  },
+  { name: "Thyroid Cancer",
+    symptoms: ["neck lump", "difficulty swallowing", "hoarseness", "neck pain"],
+    prevention: ["Regular checkups", "Avoid radiation exposure", "Maintain healthy diet", "Monitor thyroid health"]
+  },
+  { name: "Leukemia",
+    symptoms: ["fatigue", "frequent infections", "easy bruising", "weight loss"],
+    prevention: ["Avoid exposure to chemicals", "Maintain healthy lifestyle", "Regular screenings", "Avoid smoking"]
+  },
+  { name: "Crohn’s Disease",
+    symptoms: ["abdominal pain", "diarrhea", "weight loss", "fatigue"],
+    prevention: ["Eat balanced diet", "Avoid trigger foods", "Manage stress", "Regular medical care"]
+  },
+  { name: "Ulcerative Colitis",
+    symptoms: ["bloody diarrhea", "abdominal pain", "weight loss", "fatigue"],
+    prevention: ["Maintain healthy diet", "Manage stress", "Avoid trigger foods", "Regular checkups"]
+  },
+  { name: "HIV/AIDS",
+    symptoms: ["fever", "fatigue", "weight loss", "night sweats", "swollen lymph nodes"],
+    prevention: ["Practice safe sex", "Avoid sharing needles", "Get tested regularly", "Use PrEP if at risk"]
+  },
+  { name: "Meningitis",
+    symptoms: ["fever", "stiff neck", "headache", "sensitivity to light", "confusion"],
+    prevention: ["Get vaccinated", "Avoid close contact with infected people", "Practice good hygiene", "Boost immune system"]
+  },
+  { name: "Epilepsy",
+    symptoms: ["seizures", "confusion", "loss of consciousness", "muscle spasms"],
+    prevention: ["Take prescribed medications", "Avoid triggers like flashing lights", "Get adequate sleep", "Manage stress"]
+  },
+  { name: "Gout",
+    symptoms: ["severe joint pain", "swelling", "redness", "limited movement"],
+    prevention: ["Limit purine-rich foods", "Stay hydrated", "Maintain healthy weight", "Avoid alcohol"]
+  },
+  { name: "Anemia",
+    symptoms: ["fatigue", "pale skin", "shortness of breath", "dizziness"],
+    prevention: ["Eat iron-rich foods", "Take vitamin supplements", "Manage underlying conditions", "Regular checkups"]
+  },
+  { name: "Endometriosis",
+    symptoms: ["pelvic pain", "painful periods", "infertility", "fatigue"],
+    prevention: ["Maintain healthy diet", "Exercise regularly", "Manage stress", "Regular gynecological exams"]
+  },
+  { name: "Pancreatitis",
+    symptoms: ["abdominal pain", "nausea", "vomiting", "fever"],
+    prevention: ["Limit alcohol", "Eat low-fat diet", "Maintain healthy weight", "Avoid smoking"]
+  },
+  { name: "Hepatitis A",
+    symptoms: ["fatigue", "jaundice", "abdominal pain", "nausea", "fever"],
+    prevention: ["Get vaccinated", "Practice good hygiene", "Drink clean water", "Avoid contaminated food"]
+  },
+  { name: "Polycystic Ovary Syndrome",
+    symptoms: ["irregular periods", "weight gain", "acne", "excess hair growth"],
+    prevention: ["Maintain healthy weight", "Exercise regularly", "Eat balanced diet", "Regular checkups"]
+  },
+  { name: "Coronary Artery Disease",
+    symptoms: ["chest pain", "shortness of breath", "fatigue", "heart palpitations"],
+    prevention: ["Eat heart-healthy diet", "Exercise regularly", "Avoid smoking", "Control cholesterol"]
+  },
+  { name: "Heart Failure",
+    symptoms: ["shortness of breath", "fatigue", "swelling in legs", "rapid heartbeat"],
+    prevention: ["Control blood pressure", "Manage diabetes", "Healthy diet", "Regular exercise"]
+  },
+  { name: "Myocardial Infarction",
+    symptoms: ["chest pain", "shortness of breath", "nausea", "cold sweat"],
+    prevention: ["Don't smoke", "Control blood pressure", "Manage cholesterol", "Regular exercise"]
+  },
+  { name: "Arrhythmia",
+    symptoms: ["palpitations", "dizziness", "shortness of breath", "chest pain"],
+    prevention: ["Limit caffeine", "Avoid excessive alcohol", "Manage stress", "Treat underlying conditions"]
+  },
+  { name: "Atherosclerosis",
+    symptoms: ["chest pain", "leg pain", "shortness of breath", "fatigue"],
+    prevention: ["Healthy diet", "Regular exercise", "Don't smoke", "Control blood pressure"]
+  },
+  { name: "Cardiomyopathy",
+    symptoms: ["breathlessness", "swelling", "fatigue", "irregular heartbeat"],
+    prevention: ["Limit alcohol", "Don't use drugs", "Manage conditions", "Genetic counseling"]
+  },
+  { name: "Endocarditis",
+    symptoms: ["fever", "chills", "fatigue", "muscle aches"],
+    prevention: ["Good oral hygiene", "Prompt treatment of infections", "Prophylactic antibiotics if high risk"]
+  },
+  { name: "Myocarditis",
+    symptoms: ["chest pain", "fatigue", "shortness of breath", "heart palpitations"],
+    prevention: ["Avoid infections", "Practice good hygiene", "Avoid toxins", "Seek prompt treatment"]
+  },
+  { name: "Pericarditis",
+    symptoms: ["sharp chest pain", "fever", "weakness", "cough"],
+    prevention: ["Treat infections promptly", "Manage autoimmune conditions", "Avoid radiation exposure"]
+  },
+  { name: "Aortic Aneurysm",
+    symptoms: ["pain", "shortness of breath", "hoarseness", "difficulty swallowing"],
+    prevention: ["Don't smoke", "Control blood pressure", "Healthy diet", "Regular checkups"]
+  },
+  { name: "Deep Vein Thrombosis",
+    symptoms: ["leg swelling", "pain", "redness", "warmth"],
+    prevention: ["Move regularly", "Stay hydrated", "Compression stockings", "Avoid prolonged sitting"]
+  },
+  { name: "Pulmonary Embolism",
+    symptoms: ["shortness of breath", "chest pain", "cough", "rapid heartbeat"],
+    prevention: ["Prevent blood clots", "Move after surgery", "Stay hydrated", "Compression stockings"]
+  },
+  { name: "Varicose Veins",
+    symptoms: ["bulging veins", "aching", "itching", "skin discoloration"],
+    prevention: ["Exercise", "Elevate legs", "Avoid long standing", "Maintain healthy weight"]
+  },
+  { name: "Raynaud's Disease",
+    symptoms: ["cold fingers/toes", "color changes", "numbness", "tingling"],
+    prevention: ["Keep warm", "Manage stress", "Avoid caffeine", "Don't smoke"]
+  },
+  { name: "Peripheral Artery Disease",
+    symptoms: ["leg pain", "numbness", "sores", "color changes"],
+    prevention: ["Don't smoke", "Control blood sugar", "Manage cholesterol", "Exercise"]
+  },
+  { name: "Hypercholesterolemia",
+    symptoms: ["xanthomas", "arcus corneae", "chest pain", "shortness of breath"],
+    prevention: ["Healthy diet", "Regular exercise", "Maintain healthy weight", "Medication if needed"]
+  },
+  { name: "Hemophilia",
+    symptoms: ["excessive bleeding", "bruising", "joint pain", "blood in urine"],
+    prevention: ["Genetic counseling", "Avoid injury", "Regular treatment", "Avoid certain medications"]
+  },
+  { name: "Von Willebrand Disease",
+    symptoms: ["easy bruising", "nosebleeds", "heavy periods", "prolonged bleeding"],
+    prevention: ["Avoid NSAIDs", "Inform dentists/doctors", "Consider birth control for heavy periods"]
+  },
+  { name: "Sickle Cell Anemia",
+    symptoms: ["anemia", "pain crises", "swelling", "frequent infections"],
+    prevention: ["Genetic counseling", "Stay hydrated", "Avoid extreme temperatures", "Vaccinations"]
+  },
+  { name: "Thalassemia",
+    symptoms: ["fatigue", "weakness", "pale skin", "facial bone deformities"],
+    prevention: ["Genetic counseling", "Prenatal testing", "Regular transfusions if needed", "Chelation therapy"]
+  },
+  { name: "Aplastic Anemia",
+    symptoms: ["fatigue", "shortness of breath", "rapid heartbeat", "frequent infections"],
+    prevention: ["Avoid toxins", "Limit radiation exposure", "Caution with medications", "Treat infections promptly"]
+  },
+  { name: "Iron Deficiency Anemia",
+    symptoms: ["fatigue", "pale skin", "shortness of breath", "headaches"],
+    prevention: ["Iron-rich diet", "Treat underlying causes", "Vitamin C to enhance absorption", "Supplement if needed"]
+  },
+  { name: "Hemochromatosis",
+    symptoms: ["joint pain", "fatigue", "abdominal pain", "loss of libido"],
+    prevention: ["Genetic testing", "Regular blood donation", "Avoid iron supplements", "Limit vitamin C"]
+  },
+  { name: "Asthma",
+    symptoms: ["wheezing", "shortness of breath", "chest tightness", "coughing"],
+    prevention: ["Identify triggers", "Use medications as prescribed", "Avoid allergens", "Get flu vaccine"]
+  },
+  { name: "Chronic Obstructive Pulmonary Disease",
+    symptoms: ["shortness of breath", "wheezing", "chest tightness", "chronic cough"],
+    prevention: ["Don't smoke", "Avoid pollutants", "Use protective equipment", "Get vaccinated"]
+  },
+  { name: "Emphysema",
+    symptoms: ["shortness of breath", "chronic cough", "fatigue", "weight loss"],
+    prevention: ["Don't smoke", "Avoid air pollutants", "Use inhalers as prescribed", "Pulmonary rehabilitation"]
+  },
+  { name: "Chronic Bronchitis",
+    symptoms: ["persistent cough", "mucus production", "shortness of breath", "chest discomfort"],
+    prevention: ["Don't smoke", "Avoid irritants", "Wash hands frequently", "Get vaccinated"]
+  },
+  { name: "Cystic Fibrosis",
+    symptoms: ["salty skin", "persistent cough", "wheezing", "poor growth"],
+    prevention: ["Genetic counseling", "Newborn screening", "Airway clearance techniques", "Prompt treatment"]
+  },
+  { name: "Pulmonary Fibrosis",
+    symptoms: ["shortness of breath", "dry cough", "fatigue", "weight loss"],
+    prevention: ["Avoid pollutants", "Don't smoke", "Use protective equipment", "Treat GERD"]
+  },
+  { name: "Pulmonary Hypertension",
+    symptoms: ["shortness of breath", "fatigue", "chest pain", "racing heartbeat"],
+    prevention: ["Treat underlying conditions", "Avoid appetite suppressants", "Healthy lifestyle", "Regular monitoring"]
+  },
+  { name: "Sleep Apnea",
+    symptoms: ["loud snoring", "gasping during sleep", "daytime sleepiness", "morning headache"],
+    prevention: ["Maintain healthy weight", "Avoid alcohol", "Sleep on side", "Treat nasal congestion"]
+  },
+  { name: "Silicosis",
+    symptoms: ["cough", "shortness of breath", "fatigue", "weight loss"],
+    prevention: ["Use protective equipment", "Dust control", "Regular health screenings", "Avoid smoking"]
+  },
+  { name: "Asbestosis",
+    symptoms: ["shortness of breath", "persistent cough", "chest tightness", "loss of appetite"],
+    prevention: ["Use protective equipment", "Follow safety protocols", "Avoid asbestos exposure", "Don't smoke"]
+  },
+  { name: "Sarcoidosis",
+    symptoms: ["fatigue", "swollen lymph nodes", "weight loss", "joint pain"],
+    prevention: ["Regular checkups", "Healthy lifestyle", "Avoid infections", "Manage stress"]
+  },
+  { name: "Pleurisy",
+    symptoms: ["sharp chest pain", "shortness of breath", "cough", "fever"],
+    prevention: ["Treat infections promptly", "Manage autoimmune conditions", "Avoid injuries", "Don't smoke"]
+  },
+  { name: "Pneumothorax",
+    symptoms: ["sudden chest pain", "shortness of breath", "rapid heartbeat", "cough"],
+    prevention: ["Don't smoke", "Avoid high-pressure activities", "Treat lung diseases", "Be cautious with procedures"]
+  },
+  { name: "Acute Respiratory Distress Syndrome",
+    symptoms: ["severe shortness of breath", "rapid breathing", "low blood pressure", "confusion"],
+    prevention: ["Seek prompt treatment for injuries/infections", "Avoid aspiration", "Protective lung ventilation"]
+  },
+  { name: "Gastroesophageal Reflux Disease",
+    symptoms: ["heartburn", "regurgitation", "chest pain", "difficulty swallowing"],
+    prevention: ["Maintain healthy weight", "Avoid trigger foods", "Eat smaller meals", "Don't lie down after eating"]
+  },
+  { name: "Peptic Ulcer Disease",
+    symptoms: ["abdominal pain", "bloating", "heartburn", "nausea"],
+    prevention: ["Avoid NSAIDs", "Don't smoke", "Limit alcohol", "Manage stress"]
+  },
+  { name: "Irritable Bowel Syndrome",
+    symptoms: ["abdominal pain", "bloating", "diarrhea", "constipation"],
+    prevention: ["Identify trigger foods", "Manage stress", "Regular exercise", "Adequate fiber"]
+  },
+  { name: "Inflammatory Bowel Disease",
+    symptoms: ["diarrhea", "abdominal pain", "fatigue", "weight loss"],
+    prevention: ["Healthy diet", "Manage stress", "Don't smoke", "Regular medication"]
+  },
+  { name: "Crohn's Disease",
+    symptoms: ["abdominal pain", "diarrhea", "fatigue", "weight loss"],
+    prevention: ["Healthy diet", "Manage stress", "Don't smoke", "Regular medication"]
+  },
+  { name: "Ulcerative Colitis",
+    symptoms: ["diarrhea with blood", "abdominal pain", "rectal pain", "urgency"],
+    prevention: ["Healthy diet", "Manage stress", "Regular medication", "Avoid NSAIDs"]
+  },
+  { name: "Celiac Disease",
+    symptoms: ["diarrhea", "fatigue", "weight loss", "bloating"],
+    prevention: ["Strict gluten-free diet", "Read labels carefully", "Avoid cross-contamination", "Nutritional supplements"]
+  },
+  { name: "Diverticulitis",
+    symptoms: ["abdominal pain", "fever", "nausea", "change in bowel habits"],
+    prevention: ["High-fiber diet", "Stay hydrated", "Exercise regularly", "Maintain healthy weight"]
+  },
+  { name: "Appendicitis",
+    symptoms: ["abdominal pain", "nausea", "vomiting", "fever"],
+    prevention: ["High-fiber diet", "Healthy lifestyle", "Prompt treatment of infections"]
+  },
+  { name: "Gallstones",
+    symptoms: ["abdominal pain", "back pain", "nausea", "vomiting"],
+    prevention: ["Maintain healthy weight", "Healthy diet", "Regular meals", "Gradual weight loss"]
+  },
+  { name: "Pancreatitis",
+    symptoms: ["upper abdominal pain", "back pain", "nausea", "vomiting"],
+    prevention: ["Limit alcohol", "Don't smoke", "Maintain healthy weight", "Treat gallstones"]
+  },
+  { name: "Cirrhosis",
+    symptoms: ["fatigue", "easy bruising", "jaundice", "itching"],
+    prevention: ["Limit alcohol", "Vaccinate against hepatitis", "Healthy weight", "Safe sex practices"]
+  },
+  { name: "Non-alcoholic Fatty Liver Disease",
+    symptoms: ["fatigue", "abdominal discomfort", "jaundice", "swelling"],
+    prevention: ["Maintain healthy weight", "Healthy diet", "Exercise regularly", "Control diabetes"]
+  },
+  { name: "Hepatitis",
+    symptoms: ["fatigue", "jaundice", "nausea", "abdominal pain"],
+    prevention: ["Vaccination", "Practice safe sex", "Don't share needles", "Good hygiene"]
+  },
+  { name: "Hemorrhoids",
+    symptoms: ["rectal bleeding", "itching", "pain", "swelling"],
+    prevention: ["High-fiber diet", "Stay hydrated", "Exercise", "Avoid straining"]
+  },
+  { name: "Lactose Intolerance",
+    symptoms: ["bloating", "diarrhea", "gas", "abdominal cramps"],
+    prevention: ["Limit dairy", "Lactase supplements", "Choose lactose-free products", "Calcium from other sources"]
+  },
+  { name: "Peritonitis",
+    symptoms: ["abdominal pain", "bloating", "fever", "nausea"],
+    prevention: ["Prompt treatment of conditions", "Proper technique for peritoneal dialysis", "Antibiotic prophylaxis"]
+  },
+  { name: "Hirschsprung's Disease",
+    symptoms: ["failure to pass meconium", "abdominal distension", "vomiting", "constipation"],
+    prevention: ["Genetic counseling", "Newborn screening", "Prompt diagnosis and treatment"]
+  },
+  { name: "Osteoarthritis",
+    symptoms: ["joint pain", "stiffness", "tenderness", "loss of flexibility"],
+    prevention: ["Maintain healthy weight", "Exercise regularly", "Protect joints", "Good posture"]
+  },
+  { name: "Rheumatoid Arthritis",
+    symptoms: ["joint pain", "swelling", "stiffness", "fatigue"],
+    prevention: ["Don't smoke", "Maintain healthy weight", "Regular exercise", "Early treatment"]
+  },
+  { name: "Psoriatic Arthritis",
+    symptoms: ["joint pain", "stiffness", "swelling", "skin patches"],
+    prevention: ["Manage psoriasis", "Healthy weight", "Regular exercise", "Stress management"]
+  },
+  { name: "Gout",
+    symptoms: ["severe joint pain", "redness", "swelling", "tenderness"],
+    prevention: ["Limit purine-rich foods", "Stay hydrated", "Limit alcohol", "Maintain healthy weight"]
+  },
+  { name: "Osteoporosis",
+    symptoms: ["back pain", "loss of height", "stooped posture", "bone fractures"],
+    prevention: ["Adequate calcium", "Vitamin D", "Weight-bearing exercise", "Don't smoke"]
+  },
+  { name: "Osteopenia",
+    symptoms: ["usually none", "sometimes bone pain", "fractures"],
+    prevention: ["Adequate calcium", "Vitamin D", "Weight-bearing exercise", "Healthy lifestyle"]
+  },
+  { name: "Scoliosis",
+    symptoms: ["uneven shoulders", "uneven waist", "one hip higher", "back pain"],
+    prevention: ["Early detection", "Physical therapy", "Bracing if needed", "Exercise"]
+  },
+  { name: "Kyphosis",
+    symptoms: ["rounded back", "back pain", "stiffness", "fatigue"],
+    prevention: ["Good posture", "Exercise", "Adequate calcium", "Vitamin D"]
+  },
+  { name: "Lordosis",
+    symptoms: ["exaggerated posture", "back pain", "discomfort"],
+    prevention: ["Maintain healthy weight", "Core strengthening", "Good posture", "Proper footwear"]
+  },
+  { name: "Ankylosing Spondylitis",
+    symptoms: ["back pain", "stiffness", "fatigue", "loss of mobility"],
+    prevention: ["Regular exercise", "Good posture", "Smoking cessation", "Physical therapy"]
+  },
+  { name: "Systemic Lupus Erythematosus",
+    symptoms: ["fatigue", "joint pain", "rash", "fever"],
+    prevention: ["Sun protection", "Stress management", "Regular checkups", "Medication adherence"]
+  },
+  { name: "Scleroderma",
+    symptoms: ["skin thickening", "Raynaud's", "joint pain", "digestive issues"],
+    prevention: ["Avoid smoking", "Protect from cold", "Manage reflux", "Skin care"]
+  },
+  { name: "Marfan Syndrome",
+    symptoms: ["tall stature", "long limbs", "heart issues", "eye problems"],
+    prevention: ["Regular cardiac monitoring", "Avoid contact sports", "Genetic counseling", "Early intervention"]
+  },
+  { name: "Ehlers-Danlos Syndromes",
+    symptoms: ["joint hypermobility", "skin elasticity", "easy bruising", "chronic pain"],
+    prevention: ["Joint protection", "Physical therapy", "Avoid injury", "Genetic counseling"]
+  },
+  { name: "Fibrodysplasia Ossificans Progressiva",
+    symptoms: ["bone formation in muscles", "limited mobility", "pain", "swelling"],
+    prevention: ["Avoid injury", "No biopsies", "Gentle movement", "Genetic counseling"]
+  },
+  { name: "Muscular Dystrophy",
+    symptoms: ["muscle weakness", "progressive disability", "falls", "difficulty walking"],
+    prevention: ["Genetic counseling", "Physical therapy", "Assistive devices", "Respiratory care"]
+  },
+  { name: "Myasthenia Gravis",
+    symptoms: ["muscle weakness", "drooping eyelids", "double vision", "difficulty speaking"],
+    prevention: ["Medication adherence", "Energy conservation", "Avoid triggers", "Treat infections promptly"]
+  },
+  { name: "Tendinitis",
+    symptoms: ["pain", "tenderness", "mild swelling", "stiffness"],
+    prevention: ["Proper technique", "Gradual increase in activity", "Adequate rest", "Cross-training"]
+  },
+  { name: "Bursitis",
+    symptoms: ["joint pain", "swelling", "redness", "stiffness"],
+    prevention: ["Protect joints", "Take breaks", "Maintain healthy weight", "Proper padding"]
+  },
+  { name: "Carpal Tunnel Syndrome",
+    symptoms: ["hand numbness", "tingling", "weakness", "pain"],
+    prevention: ["Take breaks", "Proper ergonomics", "Hand exercises", "Maintain healthy weight"]
+  },
+  { name: "Rotator Cuff Tear",
+    symptoms: ["shoulder pain", "weakness", "difficulty lifting", "night pain"],
+    prevention: ["Proper technique", "Strength training", "Avoid overuse", "Gradual progression"]
+  },
+  { name: "Osteomyelitis",
+    symptoms: ["bone pain", "fever", "swelling", "redness"],
+    prevention: ["Good hygiene", "Prompt treatment of infections", "Proper wound care", "Manage diabetes"]
+  },
+  { name: "Hypothyroidism",
+    symptoms: ["fatigue", "weight gain", "cold intolerance", "constipation"],
+    prevention: ["Adequate iodine", "Regular checkups", "Medication adherence", "Balanced diet"]
+  },
+  { name: "Hyperthyroidism",
+    symptoms: ["weight loss", "rapid heartbeat", "nervousness", "sweating"],
+    prevention: ["Regular checkups", "Medication adherence", "Stress management", "Avoid excess iodine"]
+  },
+  { name: "Graves' Disease",
+    symptoms: ["anxiety", "tremor", "heat sensitivity", "goiter"],
+    prevention: ["Stress management", "No smoking", "Regular checkups", "Medication adherence"]
+  },
+  { name: "Hashimoto's Thyroiditis",
+    symptoms: ["fatigue", "weight gain", "pale skin", "joint pain"],
+    prevention: ["Regular monitoring", "Medication adherence", "Healthy lifestyle", "Stress management"]
+  },
+  { name: "Cushing's Syndrome",
+    symptoms: ["weight gain", "moon face", "buffalo hump", "skin changes"],
+    prevention: ["Limit steroid use", "Regular checkups", "Manage other conditions", "Healthy lifestyle"]
+  },
+  { name: "Addison's Disease",
+    symptoms: ["fatigue", "weight loss", "skin darkening", "low blood pressure"],
+    prevention: ["Medication adherence", "Regular checkups", "Stress management", "Emergency preparedness"]
+  },
+  { name: "Polycystic Ovary Syndrome",
+    symptoms: ["irregular periods", "excess hair", "acne", "weight gain"],
+    prevention: ["Maintain healthy weight", "Balanced diet", "Regular exercise", "Stress management"]
+  },
+  { name: "Metabolic Syndrome",
+    symptoms: ["increased waist size", "high blood pressure", "high blood sugar", "high triglycerides"],
+    prevention: ["Healthy weight", "Regular exercise", "Balanced diet", "No smoking"]
+  },
+  { name: "Phenylketonuria",
+    symptoms: ["developmental delay", "seizures", "behavioral issues", "musty odor"],
+    prevention: ["Newborn screening", "Strict diet", "Regular monitoring", "Genetic counseling"]
+  },
+  { name: "Wilson's Disease",
+    symptoms: ["fatigue", "jaundice", "tremor", "personality changes"],
+    prevention: ["Genetic counseling", "Early detection", "Medication adherence", "Low-copper diet"]
+  },
+  { name: "Acromegaly",
+    symptoms: ["enlarged hands/feet", "facial changes", "joint pain", "deep voice"],
+    prevention: ["Regular checkups", "Early treatment", "Medication adherence", "Manage complications"]
+  },
+  { name: "Gigantism",
+    symptoms: ["excessive growth", "large hands/feet", "coarse features", "headaches"],
+    prevention: ["Early detection", "Prompt treatment", "Regular monitoring", "Manage complications"]
+  },
+  { name: "Dwarfism",
+    symptoms: ["short stature", "disproportionate features", "joint pain", "mobility issues"],
+    prevention: ["Genetic counseling", "Early intervention", "Physical therapy", "Manage complications"]
+  },
+  { name: "Goiter",
+    symptoms: ["neck swelling", "tightness", "coughing", "difficulty swallowing"],
+    prevention: ["Adequate iodine", "Treat thyroid conditions", "Regular checkups", "Healthy diet"]
+  },
+  { name: "Hypertension",
+    symptoms: ["headache", "dizziness", "nosebleeds", "chest pain", "shortness of breath"],
+    prevention: ["Reduce salt intake", "Exercise regularly", "Manage stress", "Limit alcohol"]
+  },
+  { name: "Tuberculosis",
+    symptoms: ["persistent cough", "weight loss", "night sweats", "fever", "chest pain"],
+    prevention: ["Get BCG vaccine", "Avoid close contact with infected individuals", "Ensure good ventilation", "Regular screening"]
+  },
+  { name: "Rheumatoid Arthritis",
+    symptoms: ["joint pain", "joint stiffness", "swelling", "fatigue", "fever"],
+    prevention: ["Exercise regularly", "Avoid smoking", "Maintain healthy diet", "Manage stress"]
+  },
+  { name: "Asthma",
+    symptoms: ["wheezing", "shortness of breath", "chest tightness", "coughing"],
+    prevention: ["Avoid triggers like smoke", "Use inhalers as prescribed", "Maintain clean environment", "Monitor symptoms"]
+  },
+  { name: "Malaria",
+    symptoms: ["fever", "chills", "headache", "nausea", "muscle pain"],
+    prevention: ["Use mosquito nets", "Apply insect repellent", "Take antimalarial drugs", "Eliminate standing water"]
+  },
+  { name: "Hepatitis B",
+    symptoms: ["jaundice", "fatigue", "abdominal pain", "nausea", "dark urine"],
+    prevention: ["Get vaccinated", "Avoid sharing needles", "Practice safe sex", "Screen blood donations"]
+  },
+  { name: "Psoriasis",
+    symptoms: ["red patches of skin", "silvery scales", "itching", "dry skin", "nail pits"],
+    prevention: ["Moisturize regularly", "Avoid triggers like stress", "Use prescribed topical treatments", "Avoid alcohol"]
+  },
+  { name: "Vitiligo",
+    symptoms: ["white patches on skin", "premature graying", "loss of skin color", "itching"],
+    prevention: ["Use sunscreen", "Avoid skin trauma", "Manage stress", "Consult dermatologist"]
+  },
+  { name: "Coronary Artery Disease",
+    symptoms: ["chest pain", "shortness of breath", "fatigue", "heart palpitations"],
+    prevention: ["Eat heart-healthy diet", "Exercise regularly", "Avoid smoking", "Control cholesterol"]
+  },
+  { name: "Chronic Obstructive Pulmonary Disease",
+    symptoms: ["chronic cough", "shortness of breath", "wheezing", "chest tightness"],
+    prevention: ["Avoid smoking", "Reduce exposure to pollutants", "Use respiratory protection", "Get vaccinated"]
+  },
+  { name: "Gastroesophageal Reflux Disease",
+    symptoms: ["heartburn", "regurgitation", "chest pain", "difficulty swallowing"],
+    prevention: ["Avoid trigger foods", "Maintain healthy weight", "Eat smaller meals", "Avoid lying down after eating"]
+  },
+  { name: "Migraine",
+    symptoms: ["severe headache", "nausea", "sensitivity to light", "visual disturbances"],
+    prevention: ["Identify and avoid triggers", "Maintain regular sleep", "Stay hydrated", "Manage stress"]
+  },
+  { name: "Celiac Disease",
+    symptoms: ["abdominal pain", "diarrhea", "bloating", "fatigue", "weight loss"],
+    prevention: ["Follow gluten-free diet", "Read food labels carefully", "Consult dietitian", "Avoid cross-contamination"]
+  },
+  { name: "Lyme Disease",
+    symptoms: ["fever", "fatigue", "bullseye rash", "joint pain", "headache"],
+    prevention: ["Use insect repellent", "Wear protective clothing", "Check for ticks after outdoor activities", "Remove ticks promptly"]
+  },
+  { name: "Multiple Sclerosis",
+    symptoms: ["numbness", "fatigue", "vision problems", "muscle weakness", "balance issues"],
+    prevention: ["Maintain healthy lifestyle", "Avoid smoking", "Get adequate vitamin D", "Manage stress"]
+  },
+  { name: "Pneumonia",
+    symptoms: ["cough", "fever", "chest pain", "shortness of breath", "fatigue"],
+    prevention: ["Get vaccinated", "Wash hands frequently", "Avoid smoking", "Maintain strong immune system"]
+  },
+  { name: "Osteoporosis",
+    symptoms: ["back pain", "fractures", "loss of height", "stooped posture"],
+    prevention: ["Consume calcium-rich foods", "Exercise regularly", "Avoid smoking", "Limit alcohol"]
+  },
+  { name: "Marfan Syndrome",
+    symptoms: ["long limbs", "heart murmurs", "vision problems", "joint hypermobility"],
+    prevention: ["Regular medical checkups", "Avoid high-impact sports", "Monitor heart health", "Genetic counseling"]
+  },
+    { name: "Gastritis", symptoms: ["stomach pain", "nausea", "vomiting", "bloating"], prevention: ["Light diet", "ORS", "Avoid spicy food"] },
+    { name: "Allergic Reaction", symptoms: ["rash", "itching", "hives", "swelling"], prevention: ["Antihistamine", "Identify allergen"] }
+  ];
+
+  function scoreSymptoms(userInput, diseaseSymptoms) {
+    const lower = userInput.toLowerCase();
+    return diseaseSymptoms.filter(sym => lower.includes(sym.toLowerCase())).length;
+  }
+
+  function getTopMatches(userInput) {
+    const scored = diseaseDB.map(d => ({ name: d.name, score: scoreSymptoms(userInput, d.symptoms), prevention: d.prevention }));
+    const filtered = scored.filter(d => d.score > 0);
+    filtered.sort((a,b) => b.score - a.score);
+    return filtered.slice(0,5);
+  }
+
+  function buildSymptomResponseHTML(matches) {
+    if (!matches.length) return "❓ No matching illness found. Please consult a doctor.";
+    const primary = matches[0];
+    const others = matches.slice(1);
+    let html = `<div class="health-primary-card"><h4>🩺 Most probable: ${primary.name}</h4><div class="prevention-text"><strong>Prevention:</strong><br>${primary.prevention.map(p => `• ${p}`).join('<br>')}</div></div>`;
+    if (others.length) {
+      html += `<div><strong>Other possible illnesses (click to see prevention):</strong></div>`;
+      for (let ill of others) {
+        html += `<div class="health-secondary-card"><div>📌 ${ill.name}</div><div class="prevention-text" style="display:none;"><strong>Prevention:</strong><br>${ill.prevention.map(p => `• ${p}`).join('<br>')}</div></div>`;
+      }
+    }
+    html += `<div class="consult-doctor">⚠️ This is an AI suggestion. Please consult a qualified doctor for proper diagnosis.</div>`;
+    return html;
+  }
+
+  // Attach click handlers for secondary cards after insertion
+  function attachCardHandlers(container) {
+    container.querySelectorAll('.health-secondary-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        const prev = card.querySelector('.prevention-text');
+        if (prev) prev.style.display = prev.style.display === 'none' ? 'block' : 'none';
+      });
+    });
+  }
+
+  // ---------- MULTILINGUAL & VOICE (simple version) ----------
+  let selectedLang = 'en';
+  const translations = { en: { hello: "Describe symptoms (e.g., fever, cough)." }, hi: { hello: "लक्षण बताएं (जैसे बुखार, खांसी)।" }, bn: { hello: "লক্ষণ বলুন (যেমন জ্বর, কাশি)।" } };
+  function t(key) { return translations[selectedLang][key] || translations.en[key]; }
+
+  let thinking = false;
+  const msgDiv = document.getElementById('aiMessages'), inp = document.getElementById('aiChatInput'), sendBtn = document.getElementById('aiSendBtn');
+  function addMsg(html, isUser) {
+    let d = document.createElement('div');
+    d.className = `chat-message ${isUser ? 'user' : 'assistant'}`;
+    d.innerHTML = `<div class="message-bubble">${html}</div>`;
+    msgDiv.appendChild(d);
+    msgDiv.scrollTop = msgDiv.scrollHeight;
+    if (!isUser) attachCardHandlers(d);
+  }
+  function showTyping() { let ind = document.createElement('div'); ind.className = 'chat-message assistant'; ind.innerHTML = '<div class="typing-indicator"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>'; msgDiv.appendChild(ind); }
+  function removeTyping() { const ind = msgDiv.querySelector('.typing-indicator'); if (ind && ind.parentElement) ind.parentElement.remove(); }
+  async function handleSend() {
+    if (thinking) return;
+    let msg = inp.value.trim();
+    if (!msg) return;
+    thinking = true;
+    addMsg(msg, true);
+    inp.value = '';
+    showTyping();
+    setTimeout(() => {
+      const matches = getTopMatches(msg);
+      const resp = matches.length ? buildSymptomResponseHTML(matches) : t('hello');
+      removeTyping();
+      addMsg(resp, false);
+      thinking = false;
+    }, 600);
+  }
+  sendBtn.onclick = handleSend;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleSend(); } });
+
+  // Voice (simple)
+  let recognition = null;
+  if ('webkitSpeechRecognition' in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.continuous = false; recognition.interimResults = false;
+    recognition.lang = 'en-IN';
+    recognition.onresult = e => { inp.value = e.results[0][0].transcript; handleSend(); };
+  }
+  document.getElementById('voiceBtn').onclick = () => { if (recognition) recognition.start(); else alert("Voice not supported"); };
+
+  // Language switcher
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedLang = btn.dataset.lang;
+      addMsg(t('hello'), false);
+    });
+  });
+
+  // ---------- DATA STORES (simulating MySQL backend) ----------
+  let userProfile = { name: "Rahul Sharma", age: 32, blood: "O+", allergies: "None", phone: "+91 98765 43210" };
+  let prescriptions = [
+    { id: 1, date: "2025-05-10", doctor: "Dr. Aditya Sharma", medicine: "Paracetamol 500mg", dosage: "Twice daily for 5 days" },
+    { id: 2, date: "2025-05-20", doctor: "Dr. Priya Mehta", medicine: "Omeprazole 20mg", dosage: "Once daily before breakfast" }
+  ];
+  let beds = [
+    { id: 1, ward: "General Ward", bedNo: "G-101", available: true },
+    { id: 2, ward: "General Ward", bedNo: "G-102", available: false },
+    { id: 3, ward: "ICU", bedNo: "ICU-01", available: true },
+    { id: 4, ward: "Private", bedNo: "P-205", available: true }
+  ];
+  let doctors = [
+    { name: "Dr. Aditya Sharma", department: "General Medicine", contact: "aditya@healthsync.com", phone: "+91 98765 43210" },
+    { name: "Dr. Priya Mehta", department: "Gastroenterology", contact: "priya@healthsync.com", phone: "+91 99887 66554" },
+    { name: "Dr. Rajiv Kumar", department: "Pulmonology", contact: "rajiv@healthsync.com", phone: "+91 91234 56789" },
+    { name: "Dr. Neha Verma", department: "Neurology", contact: "neha@healthsync.com", phone: "+91 98765 12345" }
+  ];
+
+  function renderProfile() {
+    document.getElementById('profileName').innerText = userProfile.name;
+    document.getElementById('profileAge').innerText = userProfile.age;
+    document.getElementById('profileBlood').innerText = userProfile.blood;
+    document.getElementById('profileAllergies').innerText = userProfile.allergies;
+    document.getElementById('profilePhone').innerText = userProfile.phone;
+  }
+
+  function renderPrescriptions() {
+    const container = document.getElementById('prescriptionsList');
+    if (!container) return;
+    container.innerHTML = prescriptions.map(p => `
+      <div class="prescription-card">
+        <div><strong>📅 ${p.date}</strong> | 👨‍⚕️ ${p.doctor}</div>
+        <div>💊 ${p.medicine} — ${p.dosage}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderBeds() {
+    const container = document.getElementById('bedGrid');
+    if (!container) return;
+    container.innerHTML = beds.map(b => `
+      <div class="bed-card">
+        <div><strong>🏥 ${b.ward}</strong> | Bed ${b.bedNo}</div>
+        <div class="${b.available ? 'bed-available' : 'bed-booked'}">${b.available ? '✅ Available' : '❌ Booked'}</div>
+        ${b.available ? `<button class="book-btn" onclick="bookBed(${b.id})">Book Now</button>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function renderDoctors() {
+    const container = document.getElementById('doctorGrid');
+    if (!container) return;
+    container.innerHTML = doctors.map(d => `
+      <div class="doctor-card">
+        <div class="doctor-name">👨‍⚕️ ${d.name}</div>
+        <div class="doctor-dept">📂 ${d.department}</div>
+        <div class="doctor-contact">📧 ${d.contact}</div>
+        <div class="doctor-contact">📞 ${d.phone}</div>
+      </div>
+    `).join('');
+  }
+
+  window.editProfile = () => {
+    const newName = prompt("Enter full name:", userProfile.name);
+    if (newName) userProfile.name = newName;
+    const newAge = prompt("Enter age:", userProfile.age);
+    if (newAge) userProfile.age = parseInt(newAge);
+    const newBlood = prompt("Enter blood group:", userProfile.blood);
+    if (newBlood) userProfile.blood = newBlood;
+    const newAllergies = prompt("Enter allergies:", userProfile.allergies);
+    if (newAllergies) userProfile.allergies = newAllergies;
+    const newPhone = prompt("Enter phone number:", userProfile.phone);
+    if (newPhone) userProfile.phone = newPhone;
+    renderProfile();
+    // In a real app, send PUT to /api/profile
+  };
+
+  window.addPrescription = () => {
+    const date = prompt("Date (YYYY-MM-DD):", new Date().toISOString().slice(0,10));
+    const doctor = prompt("Doctor name:");
+    const medicine = prompt("Medicine name:");
+    const dosage = prompt("Dosage instructions:");
+    if (date && doctor && medicine && dosage) {
+      prescriptions.unshift({ id: Date.now(), date, doctor, medicine, dosage });
+      renderPrescriptions();
+      // POST to /api/prescriptions
+    }
+  };
+
+  window.bookBed = (bedId) => {
+    const bed = beds.find(b => b.id === bedId);
+    if (bed && bed.available) {
+      bed.available = false;
+      renderBeds();
+      alert(`Bed ${bed.bedNo} booked successfully!`);
+      // POST to /api/book-bed
+    }
+  };
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.panel + 'Panel').classList.add('active');
+      if (btn.dataset.panel === 'profile') renderProfile();
+      if (btn.dataset.panel === 'prescriptions') renderPrescriptions();
+      if (btn.dataset.panel === 'beds') renderBeds();
+      if (btn.dataset.panel === 'doctors') renderDoctors();
+    });
+  });
+
+  // Initial render
+  renderProfile();
+  renderPrescriptions();
+  renderBeds();
+  renderDoctors();
+
+  // Remove splash after 7 sec
+  setTimeout(() => { const s = document.getElementById('splashScreen'); if (s) s.style.display = 'none'; }, 7000);
+</script>
+</body>
+</html>
